@@ -730,6 +730,72 @@ document.querySelectorAll('.langue').forEach(x=>{x.append(...Object.entries(LG).
 langue(lg);
 
 </script>
+<script id="lecture-photo">
+(()=>{
+const LIB='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+const etat=document.createElement('p');etat.setAttribute('role','status');etat.style.cssText='margin:4px 0;font-size:.85rem';
+f.photo.closest('label').after(etat);
+const norme=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const LABELS={vit:[/vitesse ?max\w*/,/vitesse maximale/,/^vitesse\b/],pui:[/puissance/],acc:[/acceleration/],man:[/maniabilite/,/maniement/],fre:[/freinage/],con:[/consommation/,/conso\b/],rep:[/reputation/],etat:[/prix de l ?.?etat/],prix:[/prix sur le marche/,/prix du marche/,/valeur marchande/,/^prix\b(?! de)/]};
+const NOMS={vit:'vitesse max',pui:'puissance',acc:'accélération',man:'maniabilité',fre:'freinage',con:'consommation',rep:'réputation',etat:'prix de l’État',prix:'prix',rar:'catégorie'};
+function analyser(mots){
+const W=mots.filter(w=>w.text.trim()).map(w=>({t:norme(w.text.trim()),x0:w.bbox.x0,x1:w.bbox.x1,y0:w.bbox.y0,y1:w.bbox.y1}));
+const L=[];
+for(const w of [...W].sort((a,b)=>a.y0+a.y1-b.y0-b.y1)){const c=(w.y0+w.y1)/2,l=L.find(l=>c>l.y0&&c<l.y1);l?l.m.push(w):L.push({y0:w.y0,y1:w.y1,m:[w]})}
+const nombres=[],textes=[];
+for(const l of L){l.m.sort((a,b)=>a.x0-b.x0);const h=l.y1-l.y0;
+let n=null;for(const w of l.m){const s=w.t.replace(/[€$+]|km\/h|ch$/g,'');
+if(/^\d[\d.,]*$/.test(s)){if(n&&w.x0-n.x1<h*.9&&/^\d{3}([.,]\d{3})*$/.test(s)){n.s+=s;n.x1=w.x1}else{n={s,x0:w.x0,x1:w.x1,y0:w.y0,y1:w.y1};nombres.push(n)}}else n=null}
+let g=[];const finir=()=>{if(g.length)textes.push({t:g.map(w=>w.t).join(' ').replace(/['’]/g,' '),x0:g[0].x0,x1:g.at(-1).x1,y0:l.y0,y1:l.y1});g=[]};
+for(const w of l.m){if(/^[\d.,€$+]+$/.test(w.t)){finir();continue}if(g.length&&w.x0-g.at(-1).x1>h*1.5)finir();g.push(w)}finir()}
+const r={},pris=new Set();
+const valeur=s=>/^\d{1,3}([.,]\d{3})+$/.test(s)?Number(s.replace(/[.,]/g,'')):Number(s.replace(',','.'));
+for(const[k,motifs]of Object.entries(LABELS)){
+let lab;for(const m of motifs){lab=textes.find(t=>m.test(t.t));if(lab)break}
+if(!lab)continue;
+const h=lab.y1-lab.y0;let best=null,score=Infinity;
+for(const n of nombres){if(pris.has(n))continue;
+const memeLigne=(n.y0+n.y1)/2>lab.y0&&(n.y0+n.y1)/2<lab.y1,aligne=n.x0<lab.x1+h&&n.x1>lab.x0-h;
+let d=Infinity;
+if(memeLigne&&n.x0>=lab.x1-h*.5)d=(n.x0-lab.x1)*.3;
+else if(aligne&&n.y0>=lab.y1-h*.4&&n.y0-lab.y1<h*2.5)d=h+n.y0-lab.y1;
+else if(aligne&&lab.y0>=n.y1-h*.4&&lab.y0-n.y1<h*2)d=h*1.5+lab.y0-n.y1;
+if(d<score){score=d;best=n}}
+if(best){const v=valeur(best.s);if(Number.isFinite(v)){r[k]=v;pris.add(best)}}}
+const tout=' '+W.map(w=>w.t).join(' ')+' ';
+for(const[m,v]of[['legendaire','legendaire'],['epique','epique'],['rare','rare'],['commun','commun']])if(new RegExp('\\b'+m+'\\b').test(tout)){r.rar=v;break}
+return r;
+}
+const charger=()=>window.Tesseract?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>{s.remove();ko(new Error('réseau'))};document.head.append(s)});
+const preparer=file=>new Promise((ok,ko)=>{const u=URL.createObjectURL(file),m=new Image();m.onload=()=>{
+const k=Math.min(3,2000/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;
+const x=c.getContext('2d');x.drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);
+const im=x.getImageData(0,0,c.width,c.height),p=im.data;let s=0;
+for(let i=0;i<p.length;i+=4){const g=.3*p[i]+.6*p[i+1]+.1*p[i+2];p[i]=p[i+1]=p[i+2]=g;s+=g}
+if(s/(p.length/4)<128)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];
+x.putImageData(im,0,0);ok(c)};m.onerror=ko;m.src=u});
+let tour=0;
+const annuler=()=>{tour++;etat.textContent=''};
+f.addEventListener('reset',annuler);$('#dlg').addEventListener('close',annuler);
+f.photo.addEventListener('change',async()=>{
+const file=f.photo.files[0],moi=++tour;if(!file){etat.textContent='';return}
+etat.textContent='Lecture de la photo… (plus long la première fois)';
+let w;
+try{await charger();w=await Tesseract.createWorker('fra');
+await w.setParameters({tessedit_pageseg_mode:'11'});
+const{data}=await w.recognize(await preparer(file));
+if(moi!==tour)return;
+const r=analyser(data.words);
+for(const[k,v]of Object.entries(r))f[k].value=v;
+const lus=Object.keys(r).map(k=>NOMS[k]);
+etat.textContent=lus.length?'Rempli : '+lus.join(', ')+'. Vérifie les chiffres avant d’enregistrer.':'Aucune information reconnue. Essaie une capture plus nette, ou remplis à la main.';
+}catch(e){if(moi===tour)etat.textContent='Lecture impossible. Vérifie ta connexion Internet, puis choisis la photo à nouveau.'}
+finally{w?.terminate()}
+});
+window.analyserPhoto=analyser;
+})();
+</script>
+
 <section id="pa" hidden aria-label="Panel administrateur">
 <header><div><b>Console d’administration</b><small>Accès réservé</small></div><button type="button" id="pa-quitter">Quitter</button></header>
 <nav><button type="button" data-o="maj">Mises à jour</button><button type="button" data-o="mdp">Mot de passe</button><button type="button" data-o="cle">Clés d’accès</button><button type="button" data-o="app">Appareil</button><button type="button" data-o="srv">Serveur</button><button type="button" data-o="sec">Sécurité</button><button type="button" data-o="sys">Système</button></nav>
