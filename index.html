@@ -244,7 +244,13 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 <style>
 #login{isolation:isolate;overflow:hidden;background:#09090c;color:#fff}
 #login .ident{min-height:380px;padding:20px 34px 34px;clip-path:none;background-color:#09090c;gap:10px}
-#login .ident img,#login .bande,#login #fl h2,#login #voir,#login #discord,#login #fl small{display:none}
+#login .ident img,#login .bande,#login #fl h2,#login #voir{display:none}
+#login #discord{display:flex;justify-content:center;align-items:center;gap:5px;align-self:center;width:fit-content;max-width:100%;margin:16px auto 0;padding:5px 10px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#6d78ff,#4752c4);border:1px solid #9aa2ff;box-shadow:0 0 10px #5865f288;font-size:.62rem;font-weight:700;transition:transform .15s,box-shadow .15s}
+#login #discord:hover{transform:translateY(-2px);box-shadow:0 0 22px #5865f2,0 0 44px #5865f288}
+#login #discord:active{transform:scale(.97)}
+#login #discord .ic{flex:none;width:13px;height:13px}
+#login #version{display:block;margin-top:4px;text-align:center;font-size:.55rem;color:#8b8f9a}
+#login #fl small{display:block;text-align:center;margin-top:20px;color:#8b8f9a}
 #login .nom{font-size:clamp(2.6rem,13vw,3.5rem);white-space:nowrap;text-shadow:0 0 6px #00d4ff,0 0 16px #00d4ff,0 0 30px #00d4ff99}
 #login .nom span+span{color:#fff}
 #login #fl{padding:0 34px 40px;margin-top:-18px;position:relative;width:min(440px,100%)}
@@ -337,8 +343,9 @@ article.r-rare{--n:#22a7ff}article.r-epique{--n:#b44bff}article.r-legendaire{--n
 <a id="ticket" href="https://discord.gg/uH783BXDQ" target="_blank" rel="noopener noreferrer">Faites un ticket sur Discord</a>
 <button class="go">Se connecter</button>
 <button type="button" id="admin">Compte admin</button>
-<a id="discord" href="https://discord.gg/uH783BXDQ" target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4zM8 10.500h.010M12 10.500h.010M16 10.500h.010"/></svg>Rejoindre notre Discord</a>
+<a id="discord" aria-label="Rejoindre notre Discord" title="Rejoindre notre Discord" href="https://discord.gg/uH783BXDQ" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path fill="currentColor" d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1 .1s-.6 .4-.8 .8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2c-41.3 7.1-81.6 19.6-119.7 37.1-.3 .1-.6 .4-.8 .7-76.2 113.8-97.1 224.9-86.9 334.5 0 .3 .1 .5 .2 .8s.3 .4 .5 .6c44.4 32.9 94 58 146.8 74.2 .4 .1 .8 .1 1.1 0s.7-.4 .9-.7c11.3-15.4 21.4-31.8 30-48.8 .1-.2 .2-.5 .2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6 .2-.9 .3-.5 .6-.7c3.1-2.3 6.2-4.7 9.1-7.1 .3-.2 .6-.4 .9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1 .7-.2 1-.2s.7 .2 .9 .4c2.9 2.4 6 4.9 9.1 7.2 .2 .2 .4 .4 .6 .7s.2 .6 .2 .9-.1 .6-.3 .9-.4 .5-.6 .6c-14.7 8.6-30 15.9-45.9 21.8-.2 .1-.5 .2-.7 .4s-.3 .4-.4 .7-.1 .5-.1 .8 .1 .5 .2 .8c8.8 17 18.8 33.3 30 48.8 .2 .3 .6 .6 .9 .7s.8 .1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2 .2-.2 .4-.4 .5-.6s.2-.5 .2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2zm195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2z"/></svg>Rejoindre notre Discord</a>
 <small data-t="foot">By Hugo Bene &amp; Junior Kylle</small>
+<span id="version">Version bêta 0.1</span>
 </form>
 </div>
 <div id="serveurs" hidden>
@@ -798,7 +805,7 @@ window.analyserPhoto=analyser;
 
 <section id="pa" hidden aria-label="Panel administrateur">
 <header><div><b>Console d’administration</b><small>Accès réservé</small></div><button type="button" id="pa-quitter">Quitter</button></header>
-<nav><button type="button" data-o="maj">Mises à jour</button><button type="button" data-o="mdp">Mot de passe</button><button type="button" data-o="cle">Clés d’accès</button><button type="button" data-o="app">Appareil</button><button type="button" data-o="srv">Serveur</button><button type="button" data-o="sec">Sécurité</button><button type="button" data-o="sys">Système</button></nav>
+<nav><button type="button" data-o="maj">Mises à jour</button><button type="button" data-o="mdp">Mot de passe</button><button type="button" data-o="cle">Clés d’accès</button><button type="button" data-o="app">Appareil</button><button type="button" data-o="srv">Serveur</button><button type="button" data-o="sec">Sécurité</button><button type="button" data-o="sys">Système</button><button type="button" data-o="ia">IA</button></nav>
 <main id="pa-corps"></main></section>
 <style>
 #pa{position:fixed;inset:0;z-index:30;overflow:auto;background:#111214;color:#f2f2f3;font:15px/1.5 system-ui,-apple-system,Roboto,sans-serif}
@@ -999,6 +1006,7 @@ return[el('h3','Mot de passe de la semaine'),bloc(info,mdp,generer,garder),etat,
 const pages={
 mdp(){return pageMdp()},
 sys(){return window.nexus.page()},
+ia(){return[window.assistantIA]},
 maj(){const l=lire(CM);return[formulaire('Nouveauté de la mise à jour','Publier',v=>{ecrireListe(CM,[{t:v,d:new Date().toLocaleString('fr-FR')},...l]);ouvrir('maj')}),...(l.length?l.map((m,n)=>ligne(m.t,m.d,bouton('Supprimer',()=>{l.splice(n,1);ecrireListe(CM,l);ouvrir('maj')},true))):[ligne('Aucune mise à jour','Publiez la première ci-dessus.')]),...(window.majBlocs||[])]},
 cle(){const c=el('div','','chantier');c.setAttribute('role','status');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6a4 4 0 0 0-5 5L4 16.500 7.500 20l5.500-5.500a4 4 0 0 0 5-5L15.500 12 12 8.500z"/></svg><h2>Clés d’accès</h2><p class="etat">En maintenance</p><p>Nous améliorons cette rubrique pour vous offrir une gestion des accès plus fiable et plus sûre.</p><p>Merci de votre patience.</p><p class="dv">En développement</p>';return[c]},
 sec(){const c=el('div');c.style.cssText='display:grid;gap:6px';
@@ -1058,7 +1066,7 @@ $('#pa-quitter').onclick=()=>{pa.hidden=true;$('#serveurs').hidden=false}})();
 (()=>{
 const pa=document.querySelector('#pa'),corps=document.querySelector('#pa-corps');
 const icone=d=>`<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const N={sys:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',sec:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',maj:'M12 15V4M7 9l5-5 5 5M5 20h14',cle:'M14 10a5 5 0 1 0-4 4l1 1v3h3v3h4v-4l-4-4a5 5 0 0 0 0-3zM8 8h.01',app:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',srv:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'};
+const N={ia:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4',sys:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',sec:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',maj:'M12 15V4M7 9l5-5 5 5M5 20h14',cle:'M14 10a5 5 0 1 0-4 4l1 1v3h3v3h4v-4l-4-4a5 5 0 0 0 0-3zM8 8h.01',app:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',srv:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'};
 const R={'Identifiant':'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6','Code':'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3','Abonnement':'M12 3l3 6 6 1-4.5 4 1 7-5.5-3-5.5 3 1-7L3 10l6-1z','Durée':'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'};
 pa.querySelectorAll('nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',icone(N[b.dataset.o])));
 pa.addEventListener('click',e=>{const f=corps.querySelector('div:has(>button.ri)~form');if(f&&f.style.display!=='none'&&!f.contains(e.target)&&!corps.querySelector('[role=alertdialog]')){e.preventDefault();e.stopPropagation();f.style.display='none'}},true);
@@ -1216,7 +1224,7 @@ const CODE={
 'Compte désactivé accepté hors ligne':['La connexion des comptes exigera Internet.',["else compte=loc||acces[cle]||null}","else compte=loc&&loc.attente?loc:null}"]],
 'Expiration liée à l’heure du téléphone':['L’expiration sera vérifiée avec l’heure du serveur.',["compte.fin<Date.now()","compte.fin<(await fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>Date.parse(r.headers.get('date'))||Date.now(),()=>Date.now()))"]],
 'Synchronisation fragile':['Une donnée abîmée sera ignorée au lieu de tout bloquer.',[".map(k=>JSON.parse(res[k]))",".map(k=>{try{const v=res[k];return JSON.parse(v)}catch(e){return null}}).filter(Boolean)"]],
-'Pas de politique de sécurité (CSP)':['Une politique limitera les sites que l’application peut contacter.',['<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://www.gstatic.com https://apis.google.com; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src \'self\' data: blob:; connect-src \'self\' https://*.googleapis.com https://www.gstatic.com https://api.github.com https://api.anthropic.com; frame-src https://*.firebaseapp.com; object-src \'none\'; base-uri \'none\'">']],
+'Pas de politique de sécurité (CSP)':['Une politique limitera les sites que l’application peut contacter.',['<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://www.gstatic.com https://apis.google.com; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src \'self\' data: blob:; connect-src \'self\' https://*.googleapis.com https://www.gstatic.com https://api.github.com https://api.anthropic.com https://api.groq.com; frame-src https://*.firebaseapp.com; object-src \'none\'; base-uri \'none\'">']],
 'Pas de politique de référent':['La politique de référent sera ajoutée.',['<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="referrer" content="strict-origin-when-cross-origin">']],
 'Champs sans nom accessible':['Les champs recevront un libellé.',['<input type="file" accept=".html">','<input type="file" accept=".html" aria-label="Nouveau fichier">']]};
 const jeton=()=>cfg.gh||document.querySelector('#maj-github input[type=password]')?.value.trim()||'';
@@ -1312,6 +1320,41 @@ const rang=el('div','','ia-ligne'),plus=el('details');z.rows=1;rang.append(z,go)
 return api})();
 
 </script>
+<style>
+html body #pa nav{display:grid!important;grid-template-columns:repeat(4,1fr)!important;row-gap:6px}
+#ia-libre{display:flex;flex-direction:column;gap:8px}
+#ia-libre h2,#ia-libre p{margin:0}
+#ia-libre small,#ia-libre a{color:#a6a8ad}
+#ia-libre input,#ia-libre textarea{box-sizing:border-box;width:100%;padding:10px;border-radius:10px;border:1px solid #34363c;background:#101114;color:#fff;font:inherit;font-size:16px}
+#ia-libre button{padding:10px;border:0;border-radius:10px;background:#00d4ff;color:#001018;font-weight:700}
+#ia-libre button:disabled{opacity:.5}
+#ia-fil div{margin:6px 0;padding:10px 12px;border-radius:12px;background:#1b1c20;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+#ia-fil div.moi{background:#00d4ff22}
+#ia-libre summary{color:#00d4ff}
+</style>
+<script>
+/* Assistant IA du mode développeur (Groq, offre gratuite). La clé reste sur l’appareil, jamais dans le fichier. */
+(()=>{
+const box=document.createElement('section');box.id='ia-libre';
+box.innerHTML='<h2>Assistant IA</h2><details id="ia-reglage"><summary>Clé Groq (gratuite)</summary><p><small>Créez une clé sur <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com</a>, puis collez-la ici. Elle reste sur cet appareil.</small></p><input type="password" autocomplete="off" placeholder="gsk_…" aria-label="Clé Groq"><p><button type="button" data-a="garder">Enregistrer</button> <button type="button" data-a="oublier">Oublier</button></p></details><div id="ia-fil" aria-live="polite"></div><textarea rows="3" placeholder="Votre question…" aria-label="Votre question"></textarea><button type="button" data-a="envoyer">Envoyer</button><button type="button" data-a="vider">Nouvelle discussion</button><small role="status"></small>';
+const q=s=>box.querySelector(s),champ=q('input'),texte=q('textarea'),fil=q('#ia-fil'),etat=q('[role=status]'),envoyer=q('[data-a=envoyer]'),K='onestats_groq';
+const cle=()=>{try{return localStorage.getItem(K)||''}catch(e){return''}};
+let histo=[],tour=0;
+q('#ia-reglage').open=!cle();
+const bulle=(t,moi)=>{const d=document.createElement('div');d.textContent=t;if(moi)d.className='moi';fil.append(d)};
+q('[data-a=garder]').onclick=()=>{const k=champ.value.trim();if(!k)return etat.textContent='Collez la clé d’abord.';try{localStorage.setItem(K,k)}catch(e){return etat.textContent='Enregistrement impossible sur cet appareil.'}champ.value='';q('#ia-reglage').open=false;etat.textContent='Clé enregistrée.'};
+q('[data-a=oublier]').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}etat.textContent='Clé supprimée.'};
+q('[data-a=vider]').onclick=()=>{tour++;histo=[];fil.replaceChildren();etat.textContent='';envoyer.disabled=false};
+envoyer.onclick=async()=>{const t=texte.value.trim();if(!t)return texte.focus();if(!cle()){q('#ia-reglage').open=true;return etat.textContent='Ajoutez d’abord votre clé Groq.'}
+const moi=++tour,messages=[...histo.slice(-8),{role:'user',content:t}];envoyer.disabled=true;etat.textContent='Réflexion…';
+try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+cle(),'Content-Type':'application/json'},body:JSON.stringify({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'Tu es l’assistant du mode développeur de l’application One Stats. Réponds en français, clairement et brièvement.'},...messages]})});
+if(!r.ok)throw Error(r.status===401?'Clé refusée.':r.status===429?'Limite gratuite atteinte, réessayez plus tard.':'Erreur '+r.status+'.');
+const rep=(await r.json()).choices?.[0]?.message?.content;if(!rep)throw Error('Réponse vide.');if(moi!==tour)return;
+histo=[...messages,{role:'assistant',content:rep}];bulle(t,true);bulle(rep);texte.value='';etat.textContent=''}
+catch(e){if(moi!==tour)return;etat.textContent=e instanceof TypeError?'Connexion impossible.':e.message}
+envoyer.disabled=false};
+window.assistantIA=box})();
+</script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/12.0.0/firebase-';
 const home=document.querySelector('#sortir');
@@ -1339,9 +1382,15 @@ ok.onclick=async()=>{
   ok.disabled=true;etat.textContent='Envoi en cours…';
   try{
     const g=await fetch(api,{headers,cache:'no-store'});if(!g.ok)throw g.status;
-    const content=await new Promise((res,non)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=non;r.readAsDataURL(f)});
-    const p=await fetch(api,{method:'PUT',headers,body:JSON.stringify({message:'Mise à jour depuis l’application',content,sha:(await g.json()).sha})});if(!p.ok)throw p.status;
-    etat.textContent='Envoyé. Recharge la page dans 1 à 2 minutes.';
+    const {sha}=await g.json();
+    const v=await fetch(api,{headers:{...headers,Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!v.ok)throw v.status;
+    /* numéro de version : celui en ligne + 0.1 */
+    const motif=/(<span id="version">Version bêta )(\d+\.\d)(<\/span>)/,ancien=(await v.text()).match(motif);
+    let envoi=texte,numero='';
+    if(ancien&&motif.test(texte)){numero=((Math.round(ancien[2]*10)+1)/10).toFixed(1);envoi=texte.replace(motif,(x,a,b,c)=>a+numero+c)}
+    const content=await new Promise((res,non)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=non;r.readAsDataURL(new Blob([envoi]))});
+    const p=await fetch(api,{method:'PUT',headers,body:JSON.stringify({message:'Mise à jour depuis l’application',content,sha})});if(!p.ok)throw p.status;
+    etat.textContent=(numero?'Version bêta '+numero+' envoyée.':'Envoyé, sans changement de numéro de version.')+' Recharge la page dans 1 à 2 minutes.';
   }catch(e){etat.textContent='Échec ('+(e.message||e)+'). Vérifie la clé et le dépôt '+repo+'.'}
   ok.disabled=false;
 };
