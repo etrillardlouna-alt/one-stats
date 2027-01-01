@@ -260,6 +260,57 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 #serveurs #qui #qui-abo[data-abo=admin]{--c:#00d4ff}
 #serveurs #jouer{background:#00d4ff;color:#04121a;box-shadow:0 0 18px #00d4ffaa}
 </style>
+<style>
+body:not(.admin) :is(#mode,[data-go=add],[data-go=donnees],#nouveau,.stats,article .actions){display:none!important}
+#d-ajout{width:100%;margin-bottom:12px}
+#d-liste{display:grid;gap:12px}
+#d-liste article .actions{display:flex!important}
+article .prix::before{content:'Prix sur le marché : ';font-size:.7em;opacity:.7}
+</style>
+<style>
+#dlg{max-height:90vh;overflow:auto}
+article.fiche{--n:#39ff88;background:#111213;border:1.5px solid var(--n);box-shadow:0 0 8px var(--n),0 0 20px color-mix(in srgb,var(--n) 45%,transparent)}
+article.r-rare{--n:#22a7ff}article.r-epique{--n:#b44bff}article.r-legendaire{--n:#ffc62e}
+.fiche .vue img{object-fit:contain}
+.fiche .tete{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.fiche h3{text-transform:uppercase}
+.fiche .rar{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:4px;font-size:.75rem;font-weight:800;text-transform:uppercase;color:#fff;border:1px solid var(--n);background:color-mix(in srgb,var(--n) 35%,#111);text-shadow:0 0 8px var(--n);box-shadow:0 0 10px var(--n)}
+.fiche .repu{display:grid;padding:6px 12px;background:#4a3d10;border-radius:4px}
+.fiche .caracs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fiche .caracs div{position:relative;background:#202124;border:1px solid #444;padding:6px 8px 10px;display:grid}
+.fiche .caracs small{font-size:.65rem;text-transform:uppercase;color:#bbb}
+.fiche .caracs b{font-size:1.25rem;color:#fff}
+.fiche .caracs i{position:absolute;left:0;bottom:0;height:4px;background:#fff}
+.fiche .pieces{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.fiche .pieces div{display:grid;justify-items:center;gap:2px;padding:8px 2px;border:1px solid #444;border-radius:4px;background:#161718;color:#fff;overflow-wrap:anywhere;text-align:center}
+.fiche .pieces span{font-size:1.4rem}
+.fiche .etat{display:grid;padding:8px 12px;margin-bottom:8px;border-left:3px solid #ffd814;background:linear-gradient(90deg,#55480d,transparent)}
+.fiche .etat b{font-size:1.5rem;color:#ffd814}
+</style>
+<style>
+.fiche .pieces{grid-template-columns:1fr 1fr;gap:8px}
+.fiche .pieces div{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 6px;min-width:0}
+.fiche .pieces svg{display:block;width:38px;height:38px;flex:none}
+</style>
+<style>
+.t-btn{width:100%;margin-bottom:8px}
+#tun{max-height:92vh;overflow:auto}
+#t-corps{display:grid;gap:10px}#t-corps h2,#t-corps h3{margin:0}
+.t-tete{display:flex;justify-content:space-between;gap:12px}
+.t-prix{display:grid;text-align:right}.t-prix b{font-size:1.5rem;color:var(--gold)}
+.t-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;position:sticky;top:-20px;background:var(--bg);padding:6px 0}
+.t-stats div{display:grid;align-content:start;border:1px solid var(--line);background:var(--card);padding:6px 8px;min-width:0}
+.t-stats small{font-size:.7rem}.t-stats b{font-size:1.2rem}
+.t-stats .plus b,.t-stats .plus small+b+small{color:#39ff88}.t-stats .moins b,.t-stats .moins small+b+small{color:#ff7b72}
+.t-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t-slots button{display:grid;justify-items:center;gap:3px}.t-slots svg{width:34px;height:34px}
+#t-corps .t-piece{display:flex;align-items:center;gap:12px;text-align:left;border-left:5px solid}
+.t-piece span{display:grid}.t-piece i svg{display:block;width:34px;height:34px}
+.t-piece[aria-pressed=true]{outline:2px solid var(--gold);background:var(--glow)}
+#t-corps fieldset{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1px solid var(--line);margin:8px 0;min-width:0}
+#t-corps details>button{width:100%;margin-top:8px}
+#t-fin{width:100%;margin-top:10px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -343,6 +394,10 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 <button id="sortir">Se déconnecter</button>
 <footer data-t="foot">By Hugo Bene &amp; Junior Kylle</footer>
 </section>
+<section id="donnees" hidden>
+<button type="button" id="d-ajout" class="go">+ Ajouter un véhicule</button>
+<div id="d-liste"></div>
+</section>
 <section id="catalogue" hidden>
 <input type="search" id="q" data-t="q" placeholder="Chercher un modèle" aria-label="Chercher un modèle">
 <div class="filtres">
@@ -355,22 +410,40 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 </main>
 <nav>
 <button data-go="home" aria-current="page"><svg class="ic"><use href="#i-home"/></svg><span data-t="n1">Accueil</span></button>
-<button data-go="add" class="plus"><svg class="ic"><use href="#i-plus"/></svg><span data-t="n2">Ajouter</span></button>
 <button data-go="cat"><svg class="ic"><use href="#i-car"/></svg><span data-t="n3">Catalogue</span></button>
+<button data-go="donnees"><svg class="ic"><use href="#i-top"/></svg><span>Données</span></button>
 </nav>
 </div>
 <dialog id="dlg">
 <form id="f">
 <h2 id="titreForm" data-t="fa"></h2>
 <label><span data-t="f1">Modèle</span><input name="nom" required maxlength="50"></label>
-<label><span data-t="f2">Prix en €</span><input name="prix" type="number" min="0" required></label>
-<label><span data-t="f3">Catégorie</span><input name="cat" maxlength="30" placeholder="Sportive, SUV, Citadine…"></label>
+<label><span data-t="f2">Prix sur le marché en €</span><input name="prix" type="number" min="0" required></label>
+<label><span data-t="f3">Type</span><input name="cat" maxlength="30" placeholder="Sportive, SUV, Citadine…"></label>
 <label><span data-t="f4">Détails</span><input name="det" maxlength="100"></label>
+<label><span>Catégorie</span><select name="rar"><option value="commun">Commun</option><option value="rare">Rare</option><option value="epique">Épique</option><option value="legendaire">Légendaire</option></select></label>
+<label><span>Réputation</span><input name="rep" type="number" min="0"></label>
+<label><span>Prix de l’État</span><input name="etat" type="number" min="0"></label>
+<label><span>Vitesse max</span><input name="vit" type="number" min="0"></label>
+<label><span>Puissance</span><input name="pui" type="number" min="0"></label>
+<label><span>Accélération</span><input name="acc" type="number" min="0"></label>
+<label><span>Maniabilité</span><input name="man" type="number" min="0"></label>
+<label><span>Freinage</span><input name="fre" type="number" min="0"></label>
+<label><span>Consommation</span><input name="con" type="number" min="0"></label>
+<label><span>Pistons</span><input name="p1" maxlength="20" placeholder="Vide"></label>
+<label><span>Disques</span><input name="p2" maxlength="20" placeholder="Vide"></label>
+<label><span>Turbo 1</span><input name="p3" maxlength="20" placeholder="Vide"></label>
+<label><span>Turbo 2</span><input name="p4" maxlength="20" placeholder="Vide"></label>
+<label><span>Suspension avant</span><input name="p5" maxlength="20" placeholder="Vide"></label>
+<label><span>Suspension arrière</span><input name="p6" maxlength="20" placeholder="Vide"></label>
+<label><span>Boîte de vitesses</span><input name="p7" maxlength="20" placeholder="Vide"></label>
+<label><span>Jantes</span><input name="p8" maxlength="20" placeholder="Vide"></label>
 <label><span data-t="f5">Photo (facultative)</span><input name="photo" type="file" accept="image/*"></label>
 <button class="go"><span data-t="fok">Enregistrer</span></button>
 <button type="button" id="annuler"><span data-t="fno">Annuler</span></button>
 </form>
 </dialog>
+<dialog id="tun" aria-label="Boutique de tuning"><div id="t-corps"></div><p id="t-msg" role="status"></p><button type="button" id="t-fin">Retour au catalogue</button></dialog>
 <dialog id="dt">
 <form id="ft">
 <h2 id="titreTexte"></h2>
@@ -395,8 +468,70 @@ if(neufs.length){autos.push(...neufs);try{localStorage.setItem(CLE,JSON.stringif
 const sauver=()=>{queueMicrotask(()=>window.sync?.());try{localStorage.setItem(CLE,JSON.stringify(autos));alerte=''}catch(e){alerte='Sauvegarde impossible : ce changement sera perdu à la fermeture.'}};
 const eur=n=>Number(n).toLocaleString('fr-FR')+' €';
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
+const CT='onestats_tuning',CP='onestats_pieces';
+const NIV=[['red','Rouge','#ff3b3b'],['leg','Or','#ffc62e'],['epi','Violet','#b44bff'],['rar','Bleu','#3f7bff'],['peu','Vert','#39d98a'],['com','Gris','#9aa7b2']];
+const VALEUR={red:5508594,leg:1836197,epi:612066,rar:204048,peu:68016,com:22698},REPUT={leg:7880,epi:4960,rar:3120,peu:1970,com:1240};
+const BONUS=[['rep','Réputation'],['vit','Vitesse max'],['pui','Puissance'],['acc','Accélération'],['man','Maniabilité'],['fre','Freinage'],['con','Consommation']];
+const TURBO={peu:{prix:1000,rep:1970,acc:18,man:-7}};
+const SUSP={leg:{prix:3500,rep:7880,man:60,fre:30},rar:{prix:1500,rep:3120,man:30,fre:15},com:{prix:500,rep:1240,man:12,fre:6}};
+const DEFP={
+p1:{leg:{prix:3500,rep:7880,vit:67,fre:-92},rar:{prix:1500,rep:3120,vit:33,fre:-48}},
+p2:{leg:{prix:3500,rep:7880,acc:9,man:42},rar:{prix:1500,rep:3120,acc:4,man:20},peu:{prix:1000,rep:1970,acc:2,man:15},com:{prix:500,rep:1240,acc:2,man:12}},
+p3:TURBO,p4:TURBO,p5:SUSP,p6:SUSP,
+p7:{leg:{prix:3500,rep:7880,vit:23,acc:105}},
+p8:{epi:{prix:2500,rep:4960,fre:172},rar:{prix:1500,rep:3120,fre:120},peu:{prix:1000,rep:1970,fre:88},com:{prix:500,rep:1240,fre:68}}};
+const lireT=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const ecrireT=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const table=k=>{const t=lireT(CP)[k]||DEFP[k]||{};return Object.fromEntries(NIV.map(([n])=>[n,{rep:REPUT[n],...t[n]}]))};
+function equipe(a,mods=lireT(CT)[a.id]||{}){
+const r={...a},som={prix:0,rep:0},noms={};
+for(const[k]of PIECES){const n=mods[k],p=n&&table(k)[n];if(!p)continue;noms[k]=NIV.find(x=>x[0]===n)[1];som.prix+=VALEUR[n];for(const[b]of BONUS)som[b]=(som[b]||0)+(Number(p[b])||0)}
+for(const[b]of BONUS)if(som[b])r[b]=Math.max(0,(Number(a[b])||0)+som[b]);
+r.prix=Number(a.prix)+som.prix;Object.assign(r,noms);r.supp=som.prix;return r;
+}
+let tId=null,tSlot=null,tNiv=null,tReg=false;
+const resume=p=>BONUS.filter(([b])=>Number(p[b])).map(([b,n])=>n+' '+(p[b]>0?'+':'')+p[b]).join(', ');
+function tuning(id){tId=id;tSlot=null;tReg=false;peindreT();$('#tun').showModal()}
+function poser(niv){const t=lireT(CT),m={...t[tId]};if(niv)m[tSlot]=niv;else delete m[tSlot];t[tId]=m;
+const ok=ecrireT(CT,t);tSlot=null;afficher();peindreT();if(!ok)$('#t-msg').textContent='Sauvegarde impossible sur cet appareil.'}
+function peindreT(){
+const a=autos.find(x=>x.id===tId);if(!a)return $('#tun').close();
+const mods=lireT(CT)[a.id]||{},cur=equipe(a,mods),essai=tSlot&&tNiv?{...mods,[tSlot]:tNiv}:mods,vu=equipe(a,essai),corps=$('#t-corps');
+const tete=el('div','','t-tete'),g=el('div'),d=el('div','','t-prix');
+g.append(el('h2',a.nom),el('small','Réputation 🔥 '+(Number(vu.rep)||0).toLocaleString('fr-FR')));
+d.append(el('small','Prix sur le marché'),el('b',eur(vu.prix)));tete.append(g,d);
+const gr=el('div','','t-stats');
+for(const[k,n]of CARACS){const x=el('div'),v=Number(vu[k])||0,diff=v-(Number(cur[k])||0);x.append(el('small',n),el('b',String(v)));
+if(diff){const bon=k==='con'?diff<0:diff>0;x.className=bon?'plus':'moins';x.append(el('small',(diff>0?'▲ +':'▼ ')+diff))}gr.append(x)}
+corps.replaceChildren(tete,gr);
+if(!tSlot){
+const sl=el('div','','t-slots');
+for(const[k,n,ic]of PIECES){const b=el('button'),sp=el('span'),niv=NIV.find(x=>x[0]===mods[k]&&table(k)[x[0]]);b.type='button';sp.innerHTML=ic;
+if(niv)b.style.borderColor=b.style.color=niv[2];b.append(sp,el('small',n),el('b',niv?niv[1]:a[k]||'Vide'));b.onclick=()=>{tSlot=k;tNiv=niv?niv[0]:null;tReg=false;peindreT()};sl.append(b)}
+corps.append(sl);
+}else{
+const[,nom]=PIECES.find(p=>p[0]===tSlot),tab=table(tSlot);corps.append(el('h3',nom));
+const ic=PIECES.find(p=>p[0]===tSlot)[2];
+for(const[n,libelle,coul]of NIV){const b=el('button','','t-piece');b.type='button';b.style.borderLeftColor=coul;b.setAttribute('aria-pressed',n===tNiv);
+const im=el('i');im.innerHTML=ic;im.style.color=coul;const t=el('span');t.append(el('b',libelle),el('small',resume(tab[n])));b.append(im,t);b.onclick=()=>{tNiv=n;peindreT()};corps.append(b)}
+if(tNiv&&tab[tNiv]){const b=el('button',mods[tSlot]===tNiv?'Pièce installée':'Installer la pièce','go');b.type='button';b.disabled=mods[tSlot]===tNiv;b.onclick=()=>poser(tNiv);corps.append(b)}
+if(mods[tSlot]){const b=el('button','Retirer la pièce','danger');b.type='button';b.onclick=()=>poser(null);corps.append(b)}
+if(document.body.classList.contains('admin'))corps.append(reglages(nom));
+const r=el('button','← Tous les emplacements');r.type='button';r.onclick=()=>{tSlot=null;peindreT()};corps.append(r);
+}
+}
+function reglages(nom){
+const det=el('details'),tab=table(tSlot),champs={};det.open=tReg;det.ontoggle=()=>tReg=det.open;
+det.append(el('summary','Régler les valeurs : '+nom));
+for(const[n,libelle,coul]of NIV){const f=el('fieldset'),l=el('legend',libelle);l.style.color=coul;f.append(l);
+for(const[b,titre]of BONUS){const lab=el('label',titre),i=el('input');i.type='number';i.value=tab[n]?.[b]??'';(champs[n]||={})[b]=i;lab.append(i);f.append(lab)}det.append(f)}
+const ok=el('button','Enregistrer les valeurs','go');ok.type='button';
+ok.onclick=()=>{const neuf={};for(const n in champs){const o={};for(const b in champs[n])if(champs[n][b].value!=='')o[b]=Number(champs[n][b].value);if(Object.keys(o).length)neuf[n]=o}
+const tout=lireT(CP);tout[tSlot]=neuf;const bien=ecrireT(CP,tout);window.sync?.();afficher();peindreT();$('#t-msg').textContent=bien?'Valeurs enregistrées.':'Sauvegarde impossible sur cet appareil.'};
+det.append(ok);return det;
+}
 function stats(){
-const tot=autos.reduce((s,a)=>s+Number(a.prix),0),top=[...autos].sort((a,b)=>b.prix-a.prix)[0];
+const liste=autos.map(a=>equipe(a)),tot=liste.reduce((s,a)=>s+a.prix,0),top=liste.sort((a,b)=>b.prix-a.prix)[0];
 $('#sNb').dataset.def=autos.length;
 $('#sTot').dataset.def=eur(tot);
 $('#sMoy').dataset.def=eur(autos.length?Math.round(tot/autos.length):0);
@@ -404,41 +539,56 @@ $('#sTop').dataset.def=top?top.nom:'Aucune';
 $('#sTopPrix').dataset.def=top?eur(top.prix):'';
 $('#mNb').dataset.def=autos.length+(autos.length>1?' véhicules':' véhicule');
 }
-function carte(a){
-const c=el('article'),v=el('div','','vue'),i=el('div','','info'),b=el('div','','actions');
+const RAR={commun:'Commun',rare:'Rare',epique:'Épique',legendaire:'Légendaire'};
+const CARACS=[['vit','Vitesse max',800],['pui','Puissance',900],['acc','Accélération',1000],['man','Maniabilité',1000],['fre','Freinage',1000],['con','Consommation',150]];
+const PIECES=[['p1','Pistons','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h14v10H9zM9 8h14M9 11h14M16 14v9"/><circle cx="16" cy="26" r="3"/></svg>'],['p2','Disques','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="4"/><path d="M16 7h.1"/><path d="M24 13h.1"/><path d="M21 23h.1"/><path d="M11 23h.1"/><path d="M8 13h.1"/></svg>'],['p3','Turbo 1','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 7H14a11 11 0 1 0 11 11v-4h3"/><circle cx="14" cy="18" r="4"/><path d="M14 11v3M21 18h-3M14 25v-3M7 18h3"/></svg>'],['p4','Turbo 2','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 7H14a11 11 0 1 0 11 11v-4h3"/><circle cx="14" cy="18" r="4"/><path d="M14 11v3M21 18h-3M14 25v-3M7 18h3"/></svg>'],['p5','Suspension avant','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v4M10 8h12M10 12l12 3M10 17l12 3M10 22l12 3M10 27h12M16 27v3"/></svg>'],['p6','Suspension arrière','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2v4M10 8h12M10 12l12 3M10 17l12 3M10 22l12 3M10 27h12M16 27v3"/></svg>'],['p7','Boîte de vitesses','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7v18M16 7v18M25 7v9H7"/><circle cx="7" cy="5" r="2"/><circle cx="16" cy="5" r="2"/><circle cx="25" cy="5" r="2"/></svg>'],['p8','Jantes','<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="2"/><path d="M16 14V7M18 15.4l6.6-2.2M17.2 17.6l4.1 5.7M14.8 17.6l-4.1 5.7M14 15.4l-6.6-2.2"/></svg>']];
+function carte(base){
+const a=equipe(base);
+const r=RAR[a.rar]?a.rar:'commun',c=el('article','','fiche r-'+r),v=el('div','','vue'),i=el('div','','info'),b=el('div','','actions');
 if(a.photo){const p=el('img');p.src=a.photo;p.alt=a.nom;v.append(p)}else v.innerHTML='<svg class="ic"><use href="#i-car"/></svg>';
 const m=el('button','Modifier'),s=el('button','Supprimer','danger');
-m.onclick=()=>ouvrir(a);
-s.onclick=()=>{if(s.dataset.ok){autos=autos.filter(x=>x!==a);sauver();afficher()}else{s.dataset.ok=1;s.textContent='Confirmer'}};
+m.onclick=()=>ouvrir(base);
+s.onclick=()=>{if(s.dataset.ok){autos=autos.filter(x=>x!==base);sauver();afficher()}else{s.dataset.ok=1;s.textContent='Confirmer'}};
 m.dataset.t='bm';m.dataset.def='Modifier';s.dataset.t='bs';s.dataset.def='Supprimer';
-i.onclick=e=>{if(document.body.classList.contains('edit')&&!e.target.closest('button'))ouvrir(a)};
+i.onclick=e=>{if(document.body.classList.contains('edit')&&!e.target.closest('button'))ouvrir(base)};
 b.append(m,s);
-i.append(el('h3',a.nom),el('p',[a.cat,a.det].filter(Boolean).join(', ')),el('div',eur(a.prix),'prix'),b);
+const tete=el('div','','tete'),nom=el('div'),gr=el('div','','caracs'),pc=el('div','','pieces');
+nom.append(el('h3',a.nom),el('span',RAR[r],'rar'));tete.append(nom);
+if(a.rep){const x=el('div','','repu');x.append(el('small','Réputation'),el('b','🔥 '+a.rep));tete.append(x)}
+for(const[k,n,max]of CARACS){const x=el('div'),barre=el('i');barre.style.width=Math.min(100,(a[k]||0)/max*100)+'%';x.append(el('small',n),el('b',a[k]||'—'),barre);gr.append(x)}
+PIECES.forEach(([k,n,ic])=>{const x=el('div');x.title=n;x.setAttribute('aria-label',n+' : '+(a[k]||'Vide'));const sp=el('span');sp.innerHTML=ic;x.append(sp,el('small',a[k]||'Vide'));pc.append(x)});
+i.append(tete,el('p',[a.cat,a.det].filter(Boolean).join(', ')),gr,pc);
+if(a.etat){const x=el('div','','etat');x.append(el('small','Prix de l’État'),el('b',eur(a.etat)));i.append(x)}
+const tu=el('button','🔧 Ajouter des pièces','go t-btn');tu.type='button';tu.onclick=()=>tuning(base.id);
+i.append(el('div',eur(a.prix),'prix'),tu,b);
 c.append(v,i);return c;
 }
 function afficher(){
 stats();
-const cats=[...new Set(autos.map(a=>a.cat).filter(Boolean))],sel=$('#fc').value;
-$('#fc').replaceChildren(new Option('Toutes les catégories',''),...cats.map(c=>new Option(c,c)));
+const cats=Object.keys(RAR),sel=$('#fc').value;
+$('#fc').replaceChildren(new Option('Toutes les catégories',''),...cats.map(c=>new Option(RAR[c],c)));
 $('#fc').value=cats.includes(sel)?sel:'';
 const q=$('#q').value.toLowerCase(),t=$('#tri').value,c=$('#fc').value;
-const vue=autos.filter(a=>a.nom.toLowerCase().includes(q)&&(!c||a.cat===c))
-.sort((a,b)=>t==='n'?a.nom.localeCompare(b.nom):t==='a'?a.prix-b.prix:b.prix-a.prix);
+const vue=autos.filter(a=>a.nom.toLowerCase().includes(q)&&(!c||(a.rar||'commun')===c))
+.sort((a,b)=>t==='n'?a.nom.localeCompare(b.nom):(t==='a'?1:-1)*(equipe(a).prix-equipe(b).prix));
 $('#resume').textContent=alerte||(vue.length?vue.length+(vue.length>1?' résultats':' résultat'):'Aucune voiture. Ajoutez-en une ou changez la recherche.');
 $('#grille').replaceChildren(...vue.map(carte));
+$('#d-liste').replaceChildren(...[...autos].sort((a,b)=>a.nom.localeCompare(b.nom)).map(carte));
 applique();
 }
 function ouvrir(a){
+if(!document.body.classList.contains('admin'))return;
 edit=a;f.reset();
 const h=$('#titreForm');h.dataset.t=a?'fm':'fa';h.dataset.def=a?'Modifier la voiture':'Ajouter une voiture';applique();
-if(a)for(const k of['nom','prix','cat','det'])f[k].value=a[k]??'';
+if(a)for(const k of['nom','prix','cat','det',...['rar','rep','etat','vit','pui','acc','man','fre','con','p1','p2','p3','p4','p5','p6','p7','p8']])f[k].value=a[k]??(k==='rar'?'commun':'');
 $('#dlg').showModal();
 }
 function aller(p){
 if(p==='add')return ouvrir(null);
 if(p==='top'){$('#q').value='';$('#fc').value='';$('#tri').value='d';afficher();p='cat'}
-$('#home').hidden=p!=='home';$('#catalogue').hidden=p!=='cat';
-const u=$('#sous');u.dataset.t=p==='home'?'sousA':'sousC';u.dataset.def=p==='home'?'Tableau de bord':'Catalogue de voitures';applique();
+if(p==='donnees'&&!document.body.classList.contains('admin'))p='home';
+$('#donnees').hidden=p!=='donnees';$('#home').hidden=p!=='home';$('#catalogue').hidden=p!=='cat';
+const u=$('#sous');u.dataset.t=p==='home'?'sousA':'sousC';u.dataset.def=p==='home'?'Tableau de bord':p==='cat'?'Catalogue de voitures':'Données';if(p==='donnees')u.dataset.t='sousD';applique();
 document.querySelectorAll('nav button').forEach(b=>b.dataset.go===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
 scrollTo(0,0);
 }
@@ -447,11 +597,14 @@ f.onsubmit=async e=>{
 e.preventDefault();
 const a=edit||{id:Date.now()},file=f.photo.files[0];
 Object.assign(a,{nom:f.nom.value.trim(),prix:Number(f.prix.value),cat:f.cat.value.trim(),det:f.det.value.trim()});
+for(const k of ['rar','rep','etat','vit','pui','acc','man','fre','con','p1','p2','p3','p4','p5','p6','p7','p8'])a[k]=f[k].value.trim();
 if(file)a.photo=await reduire(file)||a.photo;
 if(!edit)autos.push(a);
 sauver();$('#dlg').close();afficher();aller('cat')};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>aller(b.dataset.go));
+$('#d-ajout').onclick=()=>ouvrir(null);
 $('#annuler').onclick=()=>$('#dlg').close();
+$('#t-fin').onclick=()=>{$('#t-msg').textContent='';$('#tun').close()};
 $('#q').oninput=$('#fc').onchange=$('#tri').onchange=afficher;
 const CLE2='onestats_textes',ft=$('#ft');
 let X={t:{},notes:[]},cible=null;
@@ -535,7 +688,7 @@ const choisir=()=>{$('#login').hidden=true;$('#serveurs').hidden=false;liste.scr
 const entrer=()=>{$('#serveurs').hidden=true;$('#app').hidden=false;scrollTo(0,0)};
 let admin=false;
 function compter(){const n=$('#s-nb'),t=n.textContent.split(' : ')[0]||'Serveurs';n.textContent=t+' : '+(admin?19:18)}
-const role=v=>{admin=v;liste.classList.toggle('admin',v);liste.querySelectorAll('button').forEach(b=>b.setAttribute('aria-disabled',!v));$('#srv-dev').hidden=!v;compter()};
+const role=v=>{admin=v;document.body.classList.toggle('admin',v);aller('home');liste.classList.toggle('admin',v);liste.querySelectorAll('button').forEach(b=>b.setAttribute('aria-disabled',!v));$('#srv-dev').hidden=!v;compter()};
 liste.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(admin)choisi(b)});
 const choisi=b=>{liste.querySelectorAll('button').forEach(x=>{x.classList.toggle('choisi',x===b);x.setAttribute('aria-pressed',x===b)});$('#jouer').disabled=!b};
 role(false);
@@ -1161,7 +1314,7 @@ try{
     return{lc:await lister('comptes'),ld:await lister('onestats'),lp:await lister('presence'),gh:await essai(()=>F.getDocFromServer(F.doc(d,'prive','github'))),ec:await ecrit('comptes',id,{remplace:true}),ed:await ecrit('onestats',id,{j:'0'}),ad:await ecrit('admins',u,{test:true}),ep:await ecrit('prive',id,{test:true}),reste};
   };
   let base=null;try{base=JSON.parse(lire('onestats_base'))}catch(e){}
-  const EXTRA={majs:'onestats_majs',statuts:'onestats_statuts'};
+  const EXTRA={majs:'onestats_majs',statuts:'onestats_statuts',pieces:'onestats_pieces'};
   const local=()=>Object.fromEntries([['textes',JSON.stringify(X)],...autos.map(a=>['auto-'+a.id,JSON.stringify(a)]),...Object.entries(EXTRA).filter(([,c])=>lire(c)!==null).map(([k,c])=>[k,lire(c)])]);
   const envoyer=(k,j)=>(j===undefined?F.deleteDoc(F.doc(col,k)):F.setDoc(F.doc(col,k),{j})).catch(e=>etatSync.textContent='Changement refusé ('+e.code+').');
   let pret=false;
