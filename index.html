@@ -237,7 +237,10 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 <style>#pa .chantier .etat.dev{color:#ff9f1a}</style>
 <style>#admin{display:none!important}
 #fl #ticket{display:none;margin:2px 0 0;color:#a30d25;font-size:.8rem;font-weight:600;text-decoration:underline}
-#fl #erreur:not([hidden])+#ticket{display:block}</style>
+#fl #erreur:not([hidden])+#ticket{display:block}
+#fl #erreur:not([hidden])+#ticket.recup{display:flex;align-items:center;gap:7px;align-self:flex-start;color:#4752c4;text-decoration:none;font-size:.82rem}
+#fl #ticket.recup::before{content:'';flex:none;width:17px;height:17px;background:currentColor;-webkit-mask:var(--bulle) center/contain no-repeat;mask:var(--bulle) center/contain no-repeat;--bulle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 4h18v13H9l-6 4z'/%3E%3Cpath d='M8 10.5h.01M12 10.5h.01M16 10.5h.01' stroke-linecap='round'/%3E%3C/svg%3E")}
+#fl #ticket.recup::after{content:'›';font-size:1.15rem;line-height:1}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -468,6 +471,7 @@ const codeOk=()=>{const c=prompt('Code à 4 chiffres');if(c===null)return false;
 const fl=$('#fl');
 const masquer=v=>{fl.mdp.type=v?'password':'text';$('#voir').textContent=window.T?.[v?4:5]??(v?'Voir':'Cacher')};
 $('.ident').style.backgroundImage=`linear-gradient(transparent 35%,#0b0b0bf2),url(${$('.hero img').src})`;
+const DISCORD_CODE='https://discord.gg/uH783BXDQ';
 const ADMINS=['adminsjunior','adminshugo'],MDP_ADMIN='4848';
 const HADMIN='041bf1f258c19081050052277da81fecedfe2290190167f5012f3ad6e4ff428d';
 const msgErreur=$('#erreur').textContent;
@@ -485,17 +489,21 @@ fl.onsubmit=async e=>{e.preventDefault();
 const ident=fl.user.value.trim().toLowerCase(),bt=fl.querySelector('.go');if(bt.disabled)return;bt.disabled=true;bt.textContent=window.T?.[9]??'Connexion…';
 const saisi=fl.mdp.value,chef=ADMINS.includes(ident)&&saisi===MDP_ADMIN;
 let compte=null,id=chef?'admin-'+ident:'',souci='';
-if(!chef&&!ADMINS.includes(ident)){let tous=lireC(CC);
+if(!chef&&ident&&!ADMINS.includes(ident)){let tous=lireC(CC);
 if(window.comptes&&navigator.onLine){try{tous=await Promise.race([window.comptes.lister(),new Promise((o,n)=>setTimeout(n,5000))]);ecrireC(CA,tous)}catch(e){tous=Object.keys(lireC(CA)).length?lireC(CA):tous}}
-const commun=tous.commun?.mdp,trouve=Object.entries(tous).find(([,c])=>!c.principal&&!c.remplace&&c.ident===ident);
+const commun=tous.commun?.mdp;
 if(!commun)souci='Aucun mot de passe de la semaine pour l’instant.';
-else if(trouve&&saisi===commun){[id,compte]=trouve;
-if(compte.off){souci='Identifiant désactivé.';compte=null}else if(compte.fin&&compte.fin<Date.now()){souci='Abonnement expiré.';compte=null}}}
+else if(saisi===commun){id='h-'+await empreinte(ident);compte={ident:ident.slice(0,40),abo:'standard',fin:0};
+window.comptes?.creer(id,{remplace:true,histo:true,nom:compte.ident,vu:Date.now(),nb:(tous[id]?.nb||0)+1}).catch(()=>{})}}
 await new Promise(r=>setTimeout(r,800));bt.disabled=false;bt.textContent=window.T?.[7]??'Se connecter';
 const ok=chef||!!compte;
 $('#erreur').textContent=souci||window.T?.[6]||msgErreur;$('#erreur').hidden=ok;
+const tk=$('#ticket'),versCode=!ok&&!ADMINS.includes(ident);
+tk.classList.toggle('recup',versCode);
+if(versCode){$('#erreur').textContent={fr:'Mot de passe incorrect.',en:'Wrong password.',ar:'كلمة المرور غير صحيحة.',es:'Contraseña incorrecta.',it:'Password errata.',de:'Falsches Passwort.'}[lg];tk.href=DISCORD_CODE;tk.textContent={fr:'Faites un ticket pour récupérer le mot de passe',en:'Open a ticket to get the password',ar:'افتح تذكرة للحصول على كلمة المرور',es:'Abre un ticket para recuperar la contraseña',it:'Apri un ticket per recuperare la password',de:'Erstelle ein Ticket, um das Passwort zu erhalten'}[lg]}
+else{tk.href='https://discord.gg/uH783BXDQ';tk.textContent={fr:'Faites un ticket sur Discord',en:'Open a ticket on Discord',ar:'افتح تذكرة على Discord',es:'Abre un ticket en Discord',it:'Apri un ticket su Discord',de:'Erstelle ein Ticket auf Discord'}[lg]}
 if(!ok){fl.mdp.value='';fl.classList.remove('secoue');void fl.offsetWidth;fl.classList.add('secoue');return}
-if(chef)qui(ident,'admin');else qui(compte.ident,compte.abo==='administrateur'?'standard':compte.abo||'standard',compte.fin);
+if(chef)qui(ident,'admin');else qui(compte.ident,compte.abo,compte.fin);
 window.moi=id;window.session=null;window.comptes?.presence(id);fl.reset();masquer(true);role(chef);choisir()};
 $('#sortir').onclick=()=>{window.session=null;document.body.classList.remove('edit');$('#mode').textContent='✎ Modifier';$('#aide').hidden=true;aller('home');$('#app').hidden=true;$('#login').hidden=false};
 const liste=$('#liste'),barre=$('#barre'),curseur=barre.firstChild;
@@ -736,21 +744,18 @@ function pageMdp(){
 const etat=el('p','');etat.setAttribute('role','status');
 const champ=(texte)=>{const i=el('input');i.placeholder=texte;i.setAttribute('aria-label',texte);i.autocapitalize='none';i.autocomplete='off';i.maxLength=20;i.style.cssText='box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #c9c6bd;background:#fff;color:#141414';return i};
 const bloc=(...x)=>{const d=el('div','','bloc');d.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:8px';d.append(...x);return d};
-const mdp=champ('Mot de passe de la semaine'),nouveau=champ('Nouvel identifiant'),liste=el('div');liste.style.display='contents';
+const mdp=champ('Mot de passe de la semaine'),liste=el('div');liste.style.display='contents';
 const info=el('p','Chargement…');
 const charger=async()=>{try{const t=await window.comptes.lister();ecrireC(CA,t);
 const c=t.commun;info.textContent=c?'Actuel : '+c.mdp+' (changé le '+new Date(c.maj).toLocaleDateString('fr-FR')+')':'Aucun mot de passe : générez-en un.';
-liste.replaceChildren(...Object.entries(t).filter(([,v])=>v.ident&&!v.principal&&!v.remplace).map(([h,v])=>ligne(v.ident,'Identifiant fixe',bouton('Supprimer',()=>window.comptes.supprimer(h).then(()=>{const l=lireC(CC);delete l[h];ecrireC(CC,l);charger()},()=>etat.textContent='Suppression refusée.'),true))))}catch(e){info.textContent='Connexion impossible. Vérifiez Internet et les règles Firebase.'}};
+const h=Object.entries(t).filter(([,v])=>v.histo).sort((a,b)=>b[1].vu-a[1].vu);
+liste.replaceChildren(...(h.length?h.map(([k,v])=>ligne(v.nom,'Dernière connexion : '+new Date(v.vu).toLocaleString('fr-FR')+' · '+v.nb+' fois',bouton('Supprimer',()=>window.comptes.supprimer(k).then(()=>{const l=lireC(CC);delete l[k];ecrireC(CC,l);charger()},()=>etat.textContent='Suppression refusée.'),true))):[ligne('Aucune connexion','Les identifiants utilisés apparaîtront ici.')]))}catch(e){info.textContent='Connexion impossible. Vérifiez Internet et les règles Firebase.'}};
 const generer=bouton('Générer',()=>{mdp.value=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);etat.textContent='Touchez « Enregistrer » pour l’activer.'});
 const garder=bouton('Enregistrer',async()=>{const v=mdp.value.trim();
 if(v.length<4||v===MDP_ADMIN)return etat.textContent='4 caractères minimum, et différent du mot de passe admin.';
 etat.textContent='Enregistrement…';try{await window.comptes.creer('commun',{remplace:true,mdp:v,maj:Date.now()});mdp.value='';etat.textContent='Mot de passe enregistré.';charger()}catch(e){etat.textContent='Enregistrement refusé.'}});
-const ajouter=bouton('Ajouter l’identifiant',async()=>{const v=nouveau.value.trim().toLowerCase();
-if(!/^[a-z0-9_-]{3,20}$/.test(v)||ADMINS.includes(v))return etat.textContent='3 à 20 lettres sans accent, chiffres, - ou _.';
-try{const t=await window.comptes.lister();if(Object.values(t).some(c=>c.ident===v&&!c.remplace))return etat.textContent='Cet identifiant existe déjà.';
-await window.comptes.creer('id-'+v,{ident:v,abo:'standard',fin:0,off:false,maj:Date.now()});nouveau.value='';etat.textContent='Identifiant ajouté.';charger()}catch(e){etat.textContent='Ajout refusé.'}});
 charger();
-return[el('h3','Mot de passe de la semaine'),bloc(info,mdp,generer,garder),el('h3','Identifiants'),bloc(nouveau,ajouter),etat,liste]}
+return[el('h3','Mot de passe de la semaine'),bloc(info,mdp,generer,garder),etat,el('h3','Historique des identifiants'),liste]}
 const pages={
 mdp(){return pageMdp()},
 sys(){return window.nexus.page()},
