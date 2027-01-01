@@ -475,7 +475,9 @@ const home=document.querySelector('#sortir');
 const box=document.createElement('details');box.id='maj-github';box.style.cssText='margin:12px 0;border:1px solid #e8b43a;border-radius:12px;padding:12px';
 box.innerHTML='<summary>Mise à jour de l’application</summary><p>Clé GitHub</p><p><button type="button" id="cle-use" hidden>🔑 Utiliser la clé enregistrée</button></p><input type="password" autocomplete="off" placeholder="github_pat_…"><p>Nouveau fichier index.html</p><input type="file" accept=".html"><p><button type="button">Mettre à jour</button> <button type="button">Oublier la clé</button> <button type="button" id="cle-save">Enregistrer la clé</button></p><p role="status"></p>';
 const etatSync=document.createElement('p');etatSync.setAttribute('role','status');etatSync.textContent='Synchronisation : connexion…';
-box.hidden=true;home.after(etatSync,box);
+home.after(etatSync,box);
+box.querySelector('summary').onclick=e=>{if(box.open)return;const c=prompt('Code à 4 chiffres');if(c===null||c.trim()!=='4848'){e.preventDefault();if(c!==null)alert('Code incorrect.')}};
+home.addEventListener('click',()=>{box.open=false});
 const [cle,fic]=box.querySelectorAll('input'),[ok,oubli]=box.querySelectorAll('button'),etat=box.querySelector('[role=status]');
 const lire=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const use=box.querySelector('#cle-use'),garde=box.querySelector('#cle-save');
@@ -500,6 +502,7 @@ try{
   const [A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(V+m+'.js')));
   const app=A.initializeApp({apiKey:"AIzaSyC3tA-7m9MrMrfeeXjSWG7oQUTJbNbTXJY",authDomain:"one-stats-os.firebaseapp.com",projectId:"one-stats-os",storageBucket:"one-stats-os.firebasestorage.app",messagingSenderId:"792626894989",appId:"1:792626894989:web:adf134a4060371ff6d6ac4"});
   const auth=U.getAuth(app);await auth.authStateReady();if(!auth.currentUser)await U.signInAnonymously(auth);
+  const moi=document.createElement('p');moi.style.cssText='font-size:12px;word-break:break-all;user-select:all';moi.textContent='Identifiant de cet appareil : '+auth.currentUser.uid;box.append(moi);
   const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
   const col=F.collection(db,'onestats');
   const secret=F.doc(db,'prive','github');let partagee='',stop=null;
@@ -507,10 +510,9 @@ try{
   garde.onclick=()=>{const k=cle.value.trim();if(!k)return etat.textContent='Colle la clé d’abord.';etat.textContent='Enregistrement…';F.setDoc(secret,{cle:k}).then(()=>{cle.value='';etat.textContent='Clé enregistrée.'},()=>etat.textContent='Enregistrement refusé.')};
   oubli.onclick=()=>{cle.value='';F.deleteDoc(secret).then(()=>etat.textContent='Clé supprimée.',()=>etat.textContent='Suppression refusée.')};
   F.onSnapshot(F.doc(db,'admins',auth.currentUser.uid),d=>{
-    box.hidden=!d.exists();
     if(d.exists()&&!stop)stop=F.onSnapshot(secret,c=>{partagee=c.data()?.cle||'';use.hidden=!partagee},()=>{stop=null});
     if(!d.exists()){stop?.();stop=null;partagee='';cle.value='';use.hidden=true}
-  },()=>{box.hidden=true});
+  },()=>{use.hidden=true});
   let base=null;try{base=JSON.parse(lire('onestats_base'))}catch(e){}
   const local=()=>Object.fromEntries([['textes',JSON.stringify(X)],...autos.map(a=>['auto-'+a.id,JSON.stringify(a)])]);
   const envoyer=(k,j)=>(j===undefined?F.deleteDoc(F.doc(col,k)):F.setDoc(F.doc(col,k),{j})).catch(e=>etatSync.textContent='Changement refusé ('+e.code+').');
