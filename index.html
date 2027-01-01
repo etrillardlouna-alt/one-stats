@@ -235,7 +235,8 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 <style>#pa #pa-corps span.et-dev{color:#ff9f1a;font-weight:700}
 #pa #pa-corps span.et-off{color:#ff4d4f;font-weight:700}</style>
 <style>#pa .chantier .etat.dev{color:#ff9f1a}</style>
-<style>#fl #ticket{display:none;margin:2px 0 0;color:#a30d25;font-size:.8rem;font-weight:600;text-decoration:underline}
+<style>#admin{display:none!important}
+#fl #ticket{display:none;margin:2px 0 0;color:#a30d25;font-size:.8rem;font-weight:600;text-decoration:underline}
 #fl #erreur:not([hidden])+#ticket{display:block}</style>
 </head>
 <body>
@@ -467,6 +468,7 @@ const codeOk=()=>{const c=prompt('Code à 4 chiffres');if(c===null)return false;
 const fl=$('#fl');
 const masquer=v=>{fl.mdp.type=v?'password':'text';$('#voir').textContent=window.T?.[v?4:5]??(v?'Voir':'Cacher')};
 $('.ident').style.backgroundImage=`linear-gradient(transparent 35%,#0b0b0bf2),url(${$('.hero img').src})`;
+const ADMINS=['adminsjunior','adminshugo'],MDP_ADMIN='4848';
 const HADMIN='041bf1f258c19081050052277da81fecedfe2290190167f5012f3ad6e4ff428d';
 const msgErreur=$('#erreur').textContent;
 $('#admin').onclick=()=>{if(!codeOk())return;qui(fl.user.value.trim()||'Compte admin','admin');fl.reset();masquer(true);$('#erreur').hidden=true;role(true);choisir()};
@@ -481,27 +483,20 @@ window.majQui=(ancienne,cle,nom,abo,fin)=>{if(window.moi!==ancienne)return;windo
 function qui(nom,abo,fin){$('#qui-nom').textContent=nom;const a=$('#qui-abo');a.textContent=NOMS[abo];a.dataset.abo=abo;$('#qui span b').textContent=fin?new Date(fin).toLocaleDateString('fr-FR'):'À Vie'}
 fl.onsubmit=async e=>{e.preventDefault();
 const ident=fl.user.value.trim().toLowerCase(),bt=fl.querySelector('.go');if(bt.disabled)return;bt.disabled=true;bt.textContent=window.T?.[9]??'Connexion…';
-const cle=await empreinte(ident+':'+fl.mdp.value);let chef=cle===HADMIN,ok=chef||cle==='66dfbb5865953a463e72b4b84b5ae8ffc3f853dd3d5d009c2b08d0fd489d8a1a';
+const saisi=fl.mdp.value,chef=ADMINS.includes(ident)&&saisi===MDP_ADMIN;
+let compte=null,id=chef?'admin-'+ident:'',souci='';
+if(!chef&&!ADMINS.includes(ident)){let tous=lireC(CC);
+if(window.comptes&&navigator.onLine){try{tous=await Promise.race([window.comptes.lister(),new Promise((o,n)=>setTimeout(n,5000))]);ecrireC(CA,tous)}catch(e){tous=Object.keys(lireC(CA)).length?lireC(CA):tous}}
+const commun=tous.commun?.mdp,trouve=Object.entries(tous).find(([,c])=>!c.principal&&!c.remplace&&c.ident===ident);
+if(!commun)souci='Aucun mot de passe de la semaine pour l’instant.';
+else if(trouve&&saisi===commun){[id,compte]=trouve;
+if(compte.off){souci='Identifiant désactivé.';compte=null}else if(compte.fin&&compte.fin<Date.now()){souci='Abonnement expiré.';compte=null}}}
 await new Promise(r=>setTimeout(r,800));bt.disabled=false;bt.textContent=window.T?.[7]??'Se connecter';
-let compte=null,souci='';
-if(chef){const acces=lireC(CA);let r=lireC(CC)[HADMIN]||acces[HADMIN];
-if(!r&&window.comptes&&navigator.onLine){try{r=await Promise.race([window.comptes.chercher(HADMIN),new Promise((o,n)=>setTimeout(n,4000))]);if(r){acces[HADMIN]=r;ecrireC(CA,acces)}}catch(e){}}
-if(r)chef=ok=false}
-if(!ok){const loc=lireC(CC)[cle],acces=lireC(CA);let distant;
-if(window.comptes&&navigator.onLine){try{distant=await Promise.race([window.comptes.chercher(cle),new Promise((r,n)=>setTimeout(n,4000))])}catch(e){}}
-if(distant){compte=loc&&(loc.maj||0)>(distant.maj||0)?loc:distant;acces[cle]=compte;ecrireC(CA,acces)}
-else if(distant===null){if(loc&&loc.attente)compte=loc;delete acces[cle];ecrireC(CA,acces)}
-else compte=loc||acces[cle]||null}
-const local=lireC(CC)[cle];if(!ok&&local&&local.attente)compte=local;if(lireC(CS_)[cle])compte=null;
-if(compte&&compte.ident&&compte.ident!==ident)compte=null;
-if(compte&&compte.off){souci='Identifiant désactivé.';compte=null}
-if(compte&&compte.fin&&compte.fin<Date.now()){souci='Abonnement expiré.';compte=null}
-$('#erreur').textContent=souci||window.T?.[6]||msgErreur;$('#erreur').hidden=ok||!!compte;
-if(!ok&&!compte){fl.mdp.value='';fl.classList.remove('secoue');void fl.offsetWidth;fl.classList.add('secoue');return}
-if(compte?.principal&&(compte.abo==='admin'||compte.abo==='administrateur'))chef=true;
-if(compte){qui(compte.ident||ident,compte.abo,compte.fin);window.comptes?.presence(cle)}else qui(fl.user.value.trim(),'administrateur');
-if(chef||compte?.principal){ecrireC('onestats_admin',{ident,h:cle});window.comptes?.presence(cle)}
-window.moi=cle;window.session=chef?{ident,mdp:fl.mdp.value}:null;fl.reset();masquer(true);const k=lireC('onestats_abo_admin'),adm=chef||compte?.principal||cle===HADMIN;if(adm&&k.abo)qui($('#qui-nom').textContent,k.abo,k.fin);role(chef||compte?.abo==='administrateur'||(adm&&k.abo==='administrateur'));choisir()};
+const ok=chef||!!compte;
+$('#erreur').textContent=souci||window.T?.[6]||msgErreur;$('#erreur').hidden=ok;
+if(!ok){fl.mdp.value='';fl.classList.remove('secoue');void fl.offsetWidth;fl.classList.add('secoue');return}
+if(chef)qui(ident,'admin');else qui(compte.ident,compte.abo==='administrateur'?'standard':compte.abo||'standard',compte.fin);
+window.moi=id;window.session=null;window.comptes?.presence(id);fl.reset();masquer(true);role(chef);choisir()};
 $('#sortir').onclick=()=>{window.session=null;document.body.classList.remove('edit');$('#mode').textContent='✎ Modifier';$('#aide').hidden=true;aller('home');$('#app').hidden=true;$('#login').hidden=false};
 const liste=$('#liste'),barre=$('#barre'),curseur=barre.firstChild;
 const placer=()=>{const h=Math.min(1,liste.clientHeight/liste.scrollHeight)||1,max=liste.scrollHeight-liste.clientHeight;curseur.style.height=h*100+'%';curseur.style.top=(max>0?liste.scrollTop/max*(1-h)*100:0)+'%'};
@@ -555,7 +550,7 @@ langue(lg);
 </script>
 <section id="pa" hidden aria-label="Panel administrateur">
 <header><div><b>Console d’administration</b><small>Accès réservé</small></div><button type="button" id="pa-quitter">Quitter</button></header>
-<nav><button type="button" data-o="maj">Mises à jour</button><button type="button" data-o="cle">Clés d’accès</button><button type="button" data-o="app">Appareil</button><button type="button" data-o="srv">Serveur</button><button type="button" data-o="sec">Sécurité</button><button type="button" data-o="sys">Système</button></nav>
+<nav><button type="button" data-o="maj">Mises à jour</button><button type="button" data-o="mdp">Mot de passe</button><button type="button" data-o="cle">Clés d’accès</button><button type="button" data-o="app">Appareil</button><button type="button" data-o="srv">Serveur</button><button type="button" data-o="sec">Sécurité</button><button type="button" data-o="sys">Système</button></nav>
 <main id="pa-corps"></main></section>
 <style>
 #pa{position:fixed;inset:0;z-index:30;overflow:auto;background:#111214;color:#f2f2f3;font:15px/1.5 system-ui,-apple-system,Roboto,sans-serif}
@@ -737,7 +732,27 @@ const h=await empreinte(ident+':'+code),loc=lireC(CC);loc[h]={ident,code,abo:abo
 if(!ecrireC(CC,loc)){info.textContent='Enregistrement impossible sur cet appareil.';go.disabled=false;return}
 dernier='Identifiant : '+ident+' · Code : '+code;pousser();if(f.isConnected)ouvrir('cle')};
 return[retour,el('h2','Nouvel identifiant'),f]}
+function pageMdp(){
+const etat=el('p','');etat.setAttribute('role','status');
+const champ=(texte)=>{const i=el('input');i.placeholder=texte;i.setAttribute('aria-label',texte);i.autocapitalize='none';i.autocomplete='off';i.maxLength=20;i.style.cssText='box-sizing:border-box;width:100%;font:inherit;padding:10px;border-radius:8px;border:1px solid #c9c6bd;background:#fff;color:#141414';return i};
+const bloc=(...x)=>{const d=el('div','','bloc');d.style.cssText='display:flex;flex-direction:column;align-items:stretch;gap:8px';d.append(...x);return d};
+const mdp=champ('Mot de passe de la semaine'),nouveau=champ('Nouvel identifiant'),liste=el('div');liste.style.display='contents';
+const info=el('p','Chargement…');
+const charger=async()=>{try{const t=await window.comptes.lister();ecrireC(CA,t);
+const c=t.commun;info.textContent=c?'Actuel : '+c.mdp+' (changé le '+new Date(c.maj).toLocaleDateString('fr-FR')+')':'Aucun mot de passe : générez-en un.';
+liste.replaceChildren(...Object.entries(t).filter(([,v])=>v.ident&&!v.principal&&!v.remplace).map(([h,v])=>ligne(v.ident,'Identifiant fixe',bouton('Supprimer',()=>window.comptes.supprimer(h).then(()=>{const l=lireC(CC);delete l[h];ecrireC(CC,l);charger()},()=>etat.textContent='Suppression refusée.'),true))))}catch(e){info.textContent='Connexion impossible. Vérifiez Internet et les règles Firebase.'}};
+const generer=bouton('Générer',()=>{mdp.value=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);etat.textContent='Touchez « Enregistrer » pour l’activer.'});
+const garder=bouton('Enregistrer',async()=>{const v=mdp.value.trim();
+if(v.length<4||v===MDP_ADMIN)return etat.textContent='4 caractères minimum, et différent du mot de passe admin.';
+etat.textContent='Enregistrement…';try{await window.comptes.creer('commun',{remplace:true,mdp:v,maj:Date.now()});mdp.value='';etat.textContent='Mot de passe enregistré.';charger()}catch(e){etat.textContent='Enregistrement refusé.'}});
+const ajouter=bouton('Ajouter l’identifiant',async()=>{const v=nouveau.value.trim().toLowerCase();
+if(!/^[a-z0-9_-]{3,20}$/.test(v)||ADMINS.includes(v))return etat.textContent='3 à 20 lettres sans accent, chiffres, - ou _.';
+try{const t=await window.comptes.lister();if(Object.values(t).some(c=>c.ident===v&&!c.remplace))return etat.textContent='Cet identifiant existe déjà.';
+await window.comptes.creer('id-'+v,{ident:v,abo:'standard',fin:0,off:false,maj:Date.now()});nouveau.value='';etat.textContent='Identifiant ajouté.';charger()}catch(e){etat.textContent='Ajout refusé.'}});
+charger();
+return[el('h3','Mot de passe de la semaine'),bloc(info,mdp,generer,garder),el('h3','Identifiants'),bloc(nouveau,ajouter),etat,liste]}
 const pages={
+mdp(){return pageMdp()},
 sys(){return window.nexus.page()},
 maj(){const l=lire(CM);return[formulaire('Nouveauté de la mise à jour','Publier',v=>{ecrireListe(CM,[{t:v,d:new Date().toLocaleString('fr-FR')},...l]);ouvrir('maj')}),...(l.length?l.map((m,n)=>ligne(m.t,m.d,bouton('Supprimer',()=>{l.splice(n,1);ecrireListe(CM,l);ouvrir('maj')},true))):[ligne('Aucune mise à jour','Publiez la première ci-dessus.')]),...(window.majBlocs||[])]},
 cle(){const c=el('div','','chantier');c.setAttribute('role','status');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6a4 4 0 0 0-5 5L4 16.500 7.500 20l5.500-5.500a4 4 0 0 0 5-5L15.500 12 12 8.500z"/></svg><h2>Clés d’accès</h2><p class="etat">En maintenance</p><p>Nous améliorons cette rubrique pour vous offrir une gestion des accès plus fiable et plus sûre.</p><p>Merci de votre patience.</p><p class="dv">En développement</p>';return[c]},
@@ -1101,6 +1116,7 @@ try{
   for(const q of['#sortir','#retour'])document.querySelector(q).addEventListener('click',quitter);
   window.comptes={
     chercher:async h=>{const d=await F.getDocFromServer(F.doc(db,'comptes',h));return d.exists()?d.data():null},
+    lister:async()=>Object.fromEntries((await F.getDocsFromServer(F.collection(db,'comptes'))).docs.map(d=>[d.id,d.data()])),
     creer:(h,v)=>F.setDoc(F.doc(db,'comptes',h),v),
     supprimer:h=>F.deleteDoc(F.doc(db,'comptes',h)),
     presence:h=>{clearInterval(battement);suivi=h;battre();battement=setInterval(battre,30000)},
