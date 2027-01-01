@@ -235,7 +235,7 @@ small[data-t=foot],footer[data-t=foot]{font-size:.65rem!important;letter-spacing
 <style>#pa #pa-corps span.et-dev{color:#ff9f1a;font-weight:700}
 #pa #pa-corps span.et-off{color:#ff4d4f;font-weight:700}</style>
 <style>#pa .chantier .etat.dev{color:#ff9f1a}</style>
-<style>#admin{display:none!important}
+<style>
 #fl #ticket{display:none;margin:2px 0 0;color:#a30d25;font-size:.8rem;font-weight:600;text-decoration:underline}
 #fl #erreur:not([hidden])+#ticket{display:block}
 #fl #erreur:not([hidden])+#ticket.recup{display:flex;align-items:center;gap:7px;align-self:flex-start;color:#4752c4;text-decoration:none;font-size:.82rem}
@@ -342,10 +342,10 @@ article.r-rare{--n:#22a7ff}article.r-epique{--n:#b44bff}article.r-legendaire{--n
 <p id="erreur" role="alert" hidden>Identifiant ou mot de passe incorrect.</p>
 <a id="ticket" href="https://discord.gg/uH783BXDQ" target="_blank" rel="noopener noreferrer">Faites un ticket sur Discord</a>
 <button class="go">Se connecter</button>
-<button type="button" id="admin">Compte admin</button>
+<button type="button" id="admin">Accès admin</button>
 <a id="discord" aria-label="Rejoindre notre Discord" title="Rejoindre notre Discord" href="https://discord.gg/uH783BXDQ" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" fill="currentColor" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path fill="currentColor" d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1 .1s-.6 .4-.8 .8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2c-41.3 7.1-81.6 19.6-119.7 37.1-.3 .1-.6 .4-.8 .7-76.2 113.8-97.1 224.9-86.9 334.5 0 .3 .1 .5 .2 .8s.3 .4 .5 .6c44.4 32.9 94 58 146.8 74.2 .4 .1 .8 .1 1.1 0s.7-.4 .9-.7c11.3-15.4 21.4-31.8 30-48.8 .1-.2 .2-.5 .2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6 .2-.9 .3-.5 .6-.7c3.1-2.3 6.2-4.7 9.1-7.1 .3-.2 .6-.4 .9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1 .7-.2 1-.2s.7 .2 .9 .4c2.9 2.4 6 4.9 9.1 7.2 .2 .2 .4 .4 .6 .7s.2 .6 .2 .9-.1 .6-.3 .9-.4 .5-.6 .6c-14.7 8.6-30 15.9-45.9 21.8-.2 .1-.5 .2-.7 .4s-.3 .4-.4 .7-.1 .5-.1 .8 .1 .5 .2 .8c8.8 17 18.8 33.3 30 48.8 .2 .3 .6 .6 .9 .7s.8 .1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2 .2-.2 .4-.4 .5-.6s.2-.5 .2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2zm195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2z"/></svg>Rejoindre notre Discord</a>
 <small data-t="foot">By Hugo Bene &amp; Junior Kylle</small>
-<span id="version">Version bêta 0.1</span>
+<span id="version">Version bêta 0.2</span>
 </form>
 </div>
 <div id="serveurs" hidden>
@@ -654,7 +654,8 @@ const DISCORD_CODE='https://discord.gg/uH783BXDQ';
 const ADMINS=['adminsjunior','adminshugo'],MDP_ADMIN='4848';
 const HADMIN='041bf1f258c19081050052277da81fecedfe2290190167f5012f3ad6e4ff428d';
 const msgErreur=$('#erreur').textContent;
-$('#admin').onclick=()=>{if(!codeOk())return;qui(fl.user.value.trim()||'Compte admin','admin');fl.reset();masquer(true);$('#erreur').hidden=true;role(true);choisir()};
+try{if(localStorage.getItem('onestats_appareil_admin'))document.body.classList.add('appareil-admin')}catch(e){}
+$('#admin').onclick=()=>{qui(fl.user.value.trim()||'Compte admin','admin');fl.reset();masquer(true);$('#erreur').hidden=true;role(true);choisir()};
 $('#voir').onclick=()=>masquer(fl.mdp.type!=='password');
 const empreinte=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const PREMIUM=[];
@@ -682,6 +683,7 @@ tk.classList.toggle('recup',versCode);
 if(versCode){$('#erreur').textContent={fr:'Mot de passe incorrect.',en:'Wrong password.',ar:'كلمة المرور غير صحيحة.',es:'Contraseña incorrecta.',it:'Password errata.',de:'Falsches Passwort.'}[lg];tk.href=DISCORD_CODE;tk.textContent={fr:'Faites un ticket pour récupérer le mot de passe',en:'Open a ticket to get the password',ar:'افتح تذكرة للحصول على كلمة المرور',es:'Abre un ticket para recuperar la contraseña',it:'Apri un ticket per recuperare la password',de:'Erstelle ein Ticket, um das Passwort zu erhalten'}[lg]}
 else{tk.href='https://discord.gg/uH783BXDQ';tk.textContent={fr:'Faites un ticket sur Discord',en:'Open a ticket on Discord',ar:'افتح تذكرة على Discord',es:'Abre un ticket en Discord',it:'Apri un ticket su Discord',de:'Erstelle ein Ticket auf Discord'}[lg]}
 if(!ok){fl.mdp.value='';fl.classList.remove('secoue');void fl.offsetWidth;fl.classList.add('secoue');return}
+if(chef){document.body.classList.add('appareil-admin');try{localStorage.setItem('onestats_appareil_admin','1')}catch(e){}}
 if(chef)qui(ident,'admin');else qui(compte.ident,compte.abo,compte.fin);
 window.moi=id;window.session=null;window.comptes?.presence(id);fl.reset();masquer(true);role(chef);choisir()};
 $('#sortir').onclick=()=>{window.session=null;document.body.classList.remove('edit');$('#mode').textContent='✎ Modifier';$('#aide').hidden=true;aller('home');$('#app').hidden=true;$('#login').hidden=false};
@@ -719,7 +721,7 @@ requestAnimationFrame(dessiner)};
 effets('#serveurs',['0,212,255']);
 effets('#login',['0,212,255']);
 const LG={
-fr:['🇫🇷 Français','Connexion','Identifiant','Mot de passe','Voir','Cacher','Identifiant ou mot de passe incorrect.','Se connecter','Compte admin','Connexion…','Sélection de serveur','Serveurs','Choisir','En développement'],
+fr:['🇫🇷 Français','Connexion','Identifiant','Mot de passe','Voir','Cacher','Identifiant ou mot de passe incorrect.','Se connecter','Accès admin','Connexion…','Sélection de serveur','Serveurs','Choisir','En développement'],
 en:['🇬🇧 English','Sign in','Username','Password','Show','Hide','Wrong username or password.','Sign in','Admin account','Signing in…','Select a server','Servers','Choose','In development'],
 ar:['🇲🇦 العربية','تسجيل الدخول','اسم المستخدم','كلمة المرور','إظهار','إخفاء','اسم المستخدم أو كلمة المرور غير صحيحة.','دخول','حساب المسؤول','جارٍ الدخول…','اختيار الخادم','الخوادم','اختيار','قيد التطوير'],
 es:['🇪🇸 Español','Iniciar sesión','Usuario','Contraseña','Ver','Ocultar','Usuario o contraseña incorrectos.','Entrar','Cuenta admin','Entrando…','Elegir servidor','Servidores','Elegir','En desarrollo'],
@@ -1002,12 +1004,14 @@ const garder=bouton('Enregistrer',async()=>{const v=mdp.value.trim();
 if(v.length<4||v===MDP_ADMIN)return etat.textContent='4 caractères minimum, et différent du mot de passe admin.';
 etat.textContent='Enregistrement…';try{await window.comptes.creer('commun',{remplace:true,mdp:v,maj:Date.now()});mdp.value='';etat.textContent='Mot de passe enregistré.';charger()}catch(e){etat.textContent='Enregistrement refusé.'}});
 charger();
-return[el('h3','Mot de passe de la semaine'),bloc(info,mdp,generer,garder),etat,el('h3','Historique des identifiants'),liste]}
+const logo=el('div');logo.style.cssText='display:flex;justify-content:center;margin:8px 0';
+logo.innerHTML='<span style="display:flex;width:72px;height:72px;border-radius:50%;align-items:center;justify-content:center;background:#00d4ff;color:#001018;box-shadow:0 0 18px #00d4ff99"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:middle"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 14.5v2"/></svg></span>';
+return[logo,el('h3','Mot de passe de la semaine'),bloc(info,mdp,generer,garder),etat,el('h3','Historique des identifiants'),liste]}
 const pages={
 mdp(){return pageMdp()},
 sys(){return window.nexus.page()},
-ia(){return[window.assistantIA]},
-maj(){const l=lire(CM);return[formulaire('Nouveauté de la mise à jour','Publier',v=>{ecrireListe(CM,[{t:v,d:new Date().toLocaleString('fr-FR')},...l]);ouvrir('maj')}),...(l.length?l.map((m,n)=>ligne(m.t,m.d,bouton('Supprimer',()=>{l.splice(n,1);ecrireListe(CM,l);ouvrir('maj')},true))):[ligne('Aucune mise à jour','Publiez la première ci-dessus.')]),...(window.majBlocs||[])]},
+ia(){const c=el('div','','chantier');c.setAttribute('role','status');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4"/></svg><h2>IA</h2><p class="etat">En maintenance</p><p>L’assistant IA est indisponible pour le moment.</p><p>Merci de votre patience.</p>';return[c]},
+maj(){const l=lire(CM),[synchro,appli]=window.majBlocs||[];return[...[synchro,appli].filter(Boolean),formulaire('Nouveauté de la mise à jour','Publier',v=>{ecrireListe(CM,[{t:v,d:new Date().toLocaleString('fr-FR')},...l]);ouvrir('maj')}),...(l.length?l.map((m,n)=>ligne(m.t,m.d,bouton('Supprimer',()=>{l.splice(n,1);ecrireListe(CM,l);ouvrir('maj')},true))):[ligne('Aucune mise à jour','Publiez la première ci-dessus.')])]},
 cle(){const c=el('div','','chantier');c.setAttribute('role','status');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6a4 4 0 0 0-5 5L4 16.500 7.500 20l5.500-5.500a4 4 0 0 0 5-5L15.500 12 12 8.500z"/></svg><h2>Clés d’accès</h2><p class="etat">En maintenance</p><p>Nous améliorons cette rubrique pour vous offrir une gestion des accès plus fiable et plus sûre.</p><p>Merci de votre patience.</p><p class="dv">En développement</p>';return[c]},
 sec(){const c=el('div');c.style.cssText='display:grid;gap:6px';
 const I={wifi:'M2 9a15 15 0 0 1 20 0M5.500 13a10 10 0 0 1 13 0M9 16.500a5 5 0 0 1 6 0M12 20h.01',sync:'M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',srv:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',bug:'M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0zM3 13h5M16 13h5M4 7l4 3M20 7l-4 3M4 20l4-3M20 20l-4-3',cle:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',ok:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5'};
@@ -1022,7 +1026,6 @@ else if(!sy||/connexion…|attente/i.test(sy))add(depuis('s')>15000?1:3,'sync','
 else{delete t0.s;add(0,'sync','Synchronisation',sy)}
 try{localStorage.setItem('onestats_test','1');localStorage.removeItem('onestats_test');add(0,'ok','Sauvegarde sur l’appareil','Fonctionne')}catch(e){add(2,'bug','Sauvegarde sur l’appareil','Enregistrement impossible','Libérez de l’espace ou quittez la navigation privée.')}
 const ad=document.querySelector('#admin'),code=[...document.scripts].filter(x=>!x.id).map(x=>x.textContent).join('');
-if(ad&&!ad.hidden&&/role\(true\)/.test(String(ad.onclick)))add(2,'cle','Admin sans mot de passe','Le bouton « Compte admin » de la connexion donne l’accès admin à n’importe qui.','Supprimez ce bouton ou exigez un code.');
 if(/ok=chef\|\|cle===/.test(code))add(1,'cle','Identifiant fixé dans le code','Il reste accepté et ne peut pas être désactivé depuis le panel.','Retirez-le du fichier.');
 if(/c\.trim\(\)!=='\d{4}'/.test(code))add(1,'cle','Code de mise à jour lisible dans le fichier','Visible par toute personne qui lit le fichier.','Retirez-le et protégez avec les règles Firestore.');
 const U=Object.values(lireC(CC)).filter(x=>x.ident&&!x.principal&&!x.remplace),noms=f=>U.filter(f).map(x=>x.ident);
@@ -1055,7 +1058,7 @@ srv(){return ETATS.serveurs.map(v=>{const b=el('button','','bloc ligne-srv'),g=e
 function detail(v){const retour=bouton('← Tous les serveurs',()=>ouvrir('srv'));
 const choix=Object.entries(ETATS.DEF).map(([k,d])=>{const b=el('button','','choix'),a=el('span','','apercu');b.type='button';a.append(d.logo.cloneNode(true));b.append(a,el('span',d.nom,'et-'+k));b.setAttribute('aria-pressed',ETATS.etat(v)===k);b.onclick=()=>{ETATS.changer(v,k);detail(v)};return b});
 corps.replaceChildren(retour,el('h2',v.nom),el('h3','Personnes connectées'),ligne('Suivi non disponible','Il faut un serveur en ligne pour voir qui est connecté.'),el('h3','Statut du serveur'),...choix);pa.scrollTop=0}
-function ouvrir(o){corps.replaceChildren(...pages[o]());pa.querySelectorAll('nav button').forEach(b=>b.dataset.o===o?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+function ouvrir(o){const u=window.urgence;let c;try{c=u?.ecran(o)?[u.carte(o)]:pages[o]()}catch(e){if(!u)throw e;u.signaler('pa-'+o,e.message);c=[u.carte(o)]}corps.replaceChildren(...c);pa.querySelectorAll('nav button').forEach(b=>b.dataset.o===o?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 pa.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ouvrir(b.dataset.o));
 $('#jouer').onclick=()=>{const c=liste.querySelector('.choisi');if(!c)return;if(c.id!=='srv-dev'){entrer();return}if(!admin)return;$('#serveurs').hidden=true;pa.hidden=false;ouvrir('maj')};
 $('#pa-quitter').onclick=()=>{pa.hidden=true;$('#serveurs').hidden=false}})();
@@ -1066,7 +1069,7 @@ $('#pa-quitter').onclick=()=>{pa.hidden=true;$('#serveurs').hidden=false}})();
 (()=>{
 const pa=document.querySelector('#pa'),corps=document.querySelector('#pa-corps');
 const icone=d=>`<svg class="pi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const N={ia:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4',sys:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',sec:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',maj:'M12 15V4M7 9l5-5 5 5M5 20h14',cle:'M14 10a5 5 0 1 0-4 4l1 1v3h3v3h4v-4l-4-4a5 5 0 0 0 0-3zM8 8h.01',app:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',srv:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'};
+const N={mdp:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 14.5v2',ia:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v4M17 18h4',sys:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',sec:'M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z',maj:'M12 15V4M7 9l5-5 5 5M5 20h14',cle:'M14 10a5 5 0 1 0-4 4l1 1v3h3v3h4v-4l-4-4a5 5 0 0 0 0-3zM8 8h.01',app:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',srv:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01'};
 const R={'Identifiant':'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6','Code':'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3','Abonnement':'M12 3l3 6 6 1-4.5 4 1 7-5.5-3-5.5 3 1-7L3 10l6-1z','Durée':'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'};
 pa.querySelectorAll('nav button').forEach(b=>b.insertAdjacentHTML('afterbegin',icone(N[b.dataset.o])));
 pa.addEventListener('click',e=>{const f=corps.querySelector('div:has(>button.ri)~form');if(f&&f.style.display!=='none'&&!f.contains(e.target)&&!corps.querySelector('[role=alertdialog]')){e.preventDefault();e.stopPropagation();f.style.display='none'}},true);
@@ -1147,6 +1150,7 @@ for(const[k,[n,t]]of Object.entries(T))R[k]==='ouvert'?add(n,'srv','Un inconnu p
 if(R.reste?.length)G('Document de test resté dans la base',R.reste.join(', '),'Le supprimer dans la console Firebase.','srv');
 });
 window.nexus?.verifier(add);
+window.urgence?.bilan(add);
 if(urg.actif)add(3,'srv','Limite de cette analyse','Elle ne lit pas vos règles Firestore ni vos réglages Firebase et GitHub. D’autres failles peuvent exister.');
 };
 </script>
@@ -1224,7 +1228,7 @@ const CODE={
 'Compte désactivé accepté hors ligne':['La connexion des comptes exigera Internet.',["else compte=loc||acces[cle]||null}","else compte=loc&&loc.attente?loc:null}"]],
 'Expiration liée à l’heure du téléphone':['L’expiration sera vérifiée avec l’heure du serveur.',["compte.fin<Date.now()","compte.fin<(await fetch(location.href,{method:'HEAD',cache:'no-store'}).then(r=>Date.parse(r.headers.get('date'))||Date.now(),()=>Date.now()))"]],
 'Synchronisation fragile':['Une donnée abîmée sera ignorée au lieu de tout bloquer.',[".map(k=>JSON.parse(res[k]))",".map(k=>{try{const v=res[k];return JSON.parse(v)}catch(e){return null}}).filter(Boolean)"]],
-'Pas de politique de sécurité (CSP)':['Une politique limitera les sites que l’application peut contacter.',['<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://www.gstatic.com https://apis.google.com; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src \'self\' data: blob:; connect-src \'self\' https://*.googleapis.com https://www.gstatic.com https://api.github.com https://api.anthropic.com https://api.groq.com; frame-src https://*.firebaseapp.com; object-src \'none\'; base-uri \'none\'">']],
+'Pas de politique de sécurité (CSP)':['Une politique limitera les sites que l’application peut contacter.',['<meta charset="utf-8">','<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://www.gstatic.com https://apis.google.com; style-src \'self\' \'unsafe-inline\' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src \'self\' data: blob:; connect-src \'self\' https://*.googleapis.com https://www.gstatic.com https://api.github.com https://api.anthropic.com; frame-src https://*.firebaseapp.com; object-src \'none\'; base-uri \'none\'">']],
 'Pas de politique de référent':['La politique de référent sera ajoutée.',['<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="referrer" content="strict-origin-when-cross-origin">']],
 'Champs sans nom accessible':['Les champs recevront un libellé.',['<input type="file" accept=".html">','<input type="file" accept=".html" aria-label="Nouveau fichier">']]};
 const jeton=()=>cfg.gh||document.querySelector('#maj-github input[type=password]')?.value.trim()||'';
@@ -1322,49 +1326,17 @@ return api})();
 </script>
 <style>
 html body #pa nav{display:grid!important;grid-template-columns:repeat(4,1fr)!important;row-gap:6px}
-#ia-libre{display:flex;flex-direction:column;gap:8px}
-#ia-libre h2,#ia-libre p{margin:0}
-#ia-libre small,#ia-libre a{color:#a6a8ad}
-#ia-libre input,#ia-libre textarea{box-sizing:border-box;width:100%;padding:10px;border-radius:10px;border:1px solid #34363c;background:#101114;color:#fff;font:inherit;font-size:16px}
-#ia-libre button{padding:10px;border:0;border-radius:10px;background:#00d4ff;color:#001018;font-weight:700}
-#ia-libre button:disabled{opacity:.5}
-#ia-fil div{margin:6px 0;padding:10px 12px;border-radius:12px;background:#1b1c20;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
-#ia-fil div.moi{background:#00d4ff22}
-#ia-libre summary{color:#00d4ff}
 </style>
-<script>
-/* Assistant IA du mode développeur (Groq, offre gratuite). La clé reste sur l’appareil, jamais dans le fichier. */
-(()=>{
-const box=document.createElement('section');box.id='ia-libre';
-box.innerHTML='<h2>Assistant IA</h2><details id="ia-reglage"><summary>Clé Groq (gratuite)</summary><p><small>Créez une clé sur <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">console.groq.com</a>, puis collez-la ici. Elle reste sur cet appareil.</small></p><input type="password" autocomplete="off" placeholder="gsk_…" aria-label="Clé Groq"><p><button type="button" data-a="garder">Enregistrer</button> <button type="button" data-a="oublier">Oublier</button></p></details><div id="ia-fil" aria-live="polite"></div><textarea rows="3" placeholder="Votre question…" aria-label="Votre question"></textarea><button type="button" data-a="envoyer">Envoyer</button><button type="button" data-a="vider">Nouvelle discussion</button><small role="status"></small>';
-const q=s=>box.querySelector(s),champ=q('input'),texte=q('textarea'),fil=q('#ia-fil'),etat=q('[role=status]'),envoyer=q('[data-a=envoyer]'),K='onestats_groq';
-const cle=()=>{try{return localStorage.getItem(K)||''}catch(e){return''}};
-let histo=[],tour=0;
-q('#ia-reglage').open=!cle();
-const bulle=(t,moi)=>{const d=document.createElement('div');d.textContent=t;if(moi)d.className='moi';fil.append(d)};
-q('[data-a=garder]').onclick=()=>{const k=champ.value.trim();if(!k)return etat.textContent='Collez la clé d’abord.';try{localStorage.setItem(K,k)}catch(e){return etat.textContent='Enregistrement impossible sur cet appareil.'}champ.value='';q('#ia-reglage').open=false;etat.textContent='Clé enregistrée.'};
-q('[data-a=oublier]').onclick=()=>{try{localStorage.removeItem(K)}catch(e){}etat.textContent='Clé supprimée.'};
-q('[data-a=vider]').onclick=()=>{tour++;histo=[];fil.replaceChildren();etat.textContent='';envoyer.disabled=false};
-envoyer.onclick=async()=>{const t=texte.value.trim();if(!t)return texte.focus();if(!cle()){q('#ia-reglage').open=true;return etat.textContent='Ajoutez d’abord votre clé Groq.'}
-const moi=++tour,messages=[...histo.slice(-8),{role:'user',content:t}];envoyer.disabled=true;etat.textContent='Réflexion…';
-try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+cle(),'Content-Type':'application/json'},body:JSON.stringify({model:'openai/gpt-oss-120b',messages:[{role:'system',content:'Tu es l’assistant du mode développeur de l’application One Stats. Réponds en français, clairement et brièvement.'},...messages]})});
-if(!r.ok)throw Error(r.status===401?'Clé refusée.':r.status===429?'Limite gratuite atteinte, réessayez plus tard.':'Erreur '+r.status+'.');
-const rep=(await r.json()).choices?.[0]?.message?.content;if(!rep)throw Error('Réponse vide.');if(moi!==tour)return;
-histo=[...messages,{role:'assistant',content:rep}];bulle(t,true);bulle(rep);texte.value='';etat.textContent=''}
-catch(e){if(moi!==tour)return;etat.textContent=e instanceof TypeError?'Connexion impossible.':e.message}
-envoyer.disabled=false};
-window.assistantIA=box})();
-</script>
 <script type="module">
 const V='https://www.gstatic.com/firebasejs/12.0.0/firebase-';
 const home=document.querySelector('#sortir');
 const box=document.createElement('details');box.id='maj-github';box.style.cssText='margin:12px 0;border:1px solid #e8b43a;border-radius:12px;padding:12px';
-box.innerHTML='<summary>Mise à jour de l’application</summary><p>Clé GitHub</p><p><button type="button" id="cle-use" hidden>🔑 Utiliser la clé enregistrée</button></p><input type="password" autocomplete="off" placeholder="github_pat_…"><p>Nouveau fichier index.html</p><input type="file" accept=".html"><p><button type="button">Mettre à jour</button> <button type="button">Oublier la clé</button> <button type="button" id="cle-save">Enregistrer la clé</button></p><p role="status"></p>';
+box.innerHTML='<summary><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:middle"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg> Mise à jour de l’application</summary><div style="border:1px solid #2c2e33;border-radius:10px;padding:10px;margin-top:10px"><p style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:700"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:middle"><path d="M14 10a5 5 0 1 0-4 4l1 1v3h3v3h4v-4l-4-4a5 5 0 0 0 0-3zM8 8h.01"/></svg>Clé GitHub</p><input type="password" autocomplete="off" placeholder="github_pat_…"><p><button type="button" id="cle-use" hidden>🔑 Utiliser la clé enregistrée</button> <button type="button" id="cle-save">Enregistrer la clé</button> <button type="button" id="maj-oubli">Oublier la clé</button></p></div><div style="border:1px solid #2c2e33;border-radius:10px;padding:10px;margin-top:10px"><p style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:700"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;vertical-align:middle"><path d="M6 3h8l5 5v13H6zM14 3v5h5"/></svg>Nouveau fichier index.html</p><input type="file" accept=".html"><p><button type="button" id="maj-ok">Mettre à jour</button> <button type="button" id="maj-dl">⬇️ Télécharger le fichier</button></p></div><p role="status"></p>';
 const etatSync=document.createElement('p');etatSync.setAttribute('role','status');etatSync.textContent='Synchronisation : connexion…';
 window.majBlocs=[etatSync,box];
 box.querySelector('summary').onclick=e=>{if(!box.open&&!codeOk())e.preventDefault()};
 document.querySelector('#pa-quitter').addEventListener('click',()=>{box.open=false});
-const [cle,fic]=box.querySelectorAll('input'),[ok,oubli]=box.querySelectorAll('button:not([id])'),etat=box.querySelector('[role=status]');
+const [cle,fic]=box.querySelectorAll('input'),[ok,oubli]=box.querySelectorAll('#maj-ok,#maj-oubli'),etat=box.querySelector('[role=status]');
 const lire=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ecrire=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const use=box.querySelector('#cle-use'),garde=box.querySelector('#cle-save');
 box.querySelectorAll('input').forEach(i=>i.style.cssText='box-sizing:border-box;width:100%;max-width:100%');
@@ -1373,6 +1345,17 @@ use.onclick=()=>{cle.value=lire('onestats_cle')||'';etat.textContent='Clé rempl
 garde.onclick=()=>{const k=cle.value.trim();if(!k)return etat.textContent='Colle la clé d’abord.';ecrire('onestats_cle',k);cle.value='';use.hidden=false;etat.textContent='Clé enregistrée sur cet appareil.'};
 oubli.onclick=()=>{cle.value='';try{localStorage.removeItem('onestats_cle')}catch(e){}use.hidden=true;etat.textContent='Clé supprimée.'};
 try{localStorage.removeItem('maj-github-cle')}catch(e){}
+box.querySelector('#maj-dl').onclick=async()=>{
+  etat.textContent='Préparation du fichier…';
+  try{
+    const k=cle.value.trim()||lire('onestats_cle'),h=location.hostname,repo=h.endsWith('.github.io')?h.split('.')[0]+'/'+location.pathname.split('/')[1]:'etrillardlouna-alt/one-stats';
+    const r=await fetch(k?'https://api.github.com/repos/'+repo+'/contents/index.html':location.href,{cache:'no-store',headers:k?{Authorization:'Bearer '+k,Accept:'application/vnd.github.raw+json'}:{}});
+    if(!r.ok)throw r.status;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await r.blob()],{type:'text/html'}));a.download='index.html';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    etat.textContent='Fichier index.html téléchargé.';
+  }catch(e){etat.textContent='Téléchargement impossible ('+(e.message||e)+'). Vérifiez le réseau ou la clé GitHub.'}
+};
 ok.onclick=async()=>{
   const k=cle.value.trim(),f=fic.files[0];if(!k||!f)return etat.textContent='Ajoute la clé et le fichier.';
   const texte=await f.text();
@@ -1606,11 +1589,108 @@ localStorage.setItem('onestats_ia',v?'1':'0');etat(ia,v)}));
 const choix=(niveaux,val,f)=>{const l=el('label'),s=el('select');for(const[k,t]of niveaux){const o=el('option',t);o.value=k;s.append(o)}s.value=val;s.onchange=()=>f(s.value);l.append(el('span','Puissance'),s);return l};
 ia.append(choix([['eco','Éco'],['normal','Normal'],['max','Maximum']],lis('onestats_nexus_ia','max'),v=>ecris('onestats_nexus_ia',v)),el('small','Éco : réparations sans risque sur l’appareil. Normal : + réparations des données. Maximum : + modification du fichier.'));
 const u={actif:true,puissance:'max',...lis('onestats_nexus_urg',{})},ur=el('div','','nx'),majU=(k,v)=>{u[k]=v;ecris('onestats_nexus_urg',u)};
-ur.append(tete('Module URGENCE','Détection des problèmes','M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM12 8v5M12 16v.100',u.actif),bascule('Module actif',u.actif,v=>{majU('actif',v);etat(ur,v)}),choix(Object.entries(NIV).map(([k,x])=>[k,x[0]]),u.puissance,v=>majU('puissance',v)),el('small','Éco : stockage et comptes. Normal : + voitures et page. Puissant : + code. Maximum : + test de la base.'));
+const ut=tete('Module URGENCE','Toucher pour choisir ses fonctions','M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM12 8v5M12 16v.100',u.actif),reg=el('div','','ur-reg');reg.append(bascule('Module actif',u.actif,v=>{majU('actif',v);etat(ur,v)}),choix(Object.entries(NIV).map(([k,x])=>[k,x[0]]),u.puissance,v=>majU('puissance',v)),el('small','Éco : stockage et comptes. Normal : + voitures et page. Puissant : + code. Maximum : + test de la base.'));
+const cases=(titre,l)=>[el('h3',titre),...l.map(([k,t])=>bascule(t,u[k]!==false,v=>{majU(k,v);window.urgence?.verifier()}))];
+reg.append(...cases('Ce qu’il détecte',[['d_code','Erreurs du code'],['d_bouton','Boutons qui ne répondent plus'],['d_donnees','Données enregistrées abîmées'],['d_fichier','Fichiers et images non chargés'],['d_message','Messages d’échec (sauvegarde, lecture)'],['d_reseau','Internet et base en ligne']]),
+...cases('Ce qu’il fait',[['maint','Mettre en maintenance ce qu’il détecte'],['bloquer','Bloquer les fonctionnalités'],['mention','Afficher la mention « en maintenance »'],['cacher','Cacher la rubrique en maintenance'],['message','Afficher pourquoi'],['toucher','Message quand on touche un élément bloqué'],['auto','Réactiver quand il n’y a plus d’erreur']]),
+...cases('Ce qu’il surveille',window.urgence?.fonctions||[]));
+ut.append(el('span','›','ur-fl'));ut.setAttribute('role','button');ut.tabIndex=0;
+ut.onclick=()=>{const p=el('div','','nx ur-reglage'),r=el('button','← Retour');r.type='button';r.onclick=()=>document.querySelector('#pa nav [data-o=sys]').click();p.append(r,el('h2','Fonctions du module URGENCE'),reg);document.querySelector('#pa-corps').replaceChildren(p);document.querySelector('#pa').scrollTop=0};
+ut.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ut.click()}};
+ur.classList.add('ur-reglage');ur.append(ut);
+if(window.urgence)ur.append(window.urgence.liste());
 const liste=()=>amorce.then(tout).then(l=>ul.replaceChildren(...(l.length?[el('li',l.length+' saisie(s) en mémoire'),...l.slice(-50).reverse().map(x=>el('li',x.d+' · '+x.n+' : '+x.v))]:[el('li','Aucune saisie enregistrée.')])),()=>ul.replaceChildren(el('li','Journal illisible.')));liste();
 jo.append(tete('Journal NEXUS','Dernières saisies sur cet appareil','M7 3h10v18H7zM10 8h4M10 12h4M10 16h4'),ul,bouton('Enregistrer dans le fichier',()=>{if(confirm('Le fichier téléchargé contiendra le journal et les voitures. Ne le mettez pas sur un site public. Continuer ?'))copie().catch(()=>alert('Impossible de lire le fichier de l’application.'))}),bouton('Exporter les données',async()=>telecharger(JSON.stringify({journal:await tout(),voitures:autos},null,2),'nexus.json','application/json')),bouton('Effacer le journal',()=>{if(confirm('Effacer tout le journal ?')){base('readwrite',o=>o.clear()).then(liste)}}),bouton('Effacer les erreurs',()=>localStorage.removeItem(E)));
 const h=el('h2','','nx-h');h.append(ico('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'),el('span','Système'));return[h,ur,nx,ia,jo]};
 return{page,verifier,niveau:()=>niv()[0]}})();
 </script>
+<style>html body #fl #admin{display:block!important;width:auto;align-self:center;margin:12px auto 0;padding:7px 16px;font-size:.75rem;font-weight:800;text-transform:uppercase;color:#00d4ff;background:#06141b;border:2px solid #00d4ff;border-radius:8px;box-shadow:0 0 14px #00d4ff88;opacity:1}</style>
+<script id="urgence">
+window.urgence=(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const tests=new Map(),incidents=new Map(),LIBRE=['lecture','synchro','general'],SORTIES='#pa nav,.ur-relance,#t-fin,#annuler,#fermer,#retour,#pa-quitter,#sortir,.ur-reglage';
+const ECHEC=/(sauvegarde|enregistrement|lecture|synchronisation) (impossible|indisponible)|impossible de lire|accès refusé|^échec/i;
+const actif=()=>{try{return JSON.parse(localStorage.getItem('onestats_nexus_urg'))?.actif!==false}catch(e){return true}};
+const si=(c,m)=>{if(!c)throw Error(m)};
+const essai=()=>{localStorage.setItem('onestats_test','1');localStorage.removeItem('onestats_test')};
+const stock=k=>()=>{try{JSON.parse(localStorage.getItem(k))}catch(e){throw Error('Données abîmées ou illisibles ('+k+')')}};
+const actions=(s,vide)=>()=>{const l=$$(s);si(l.length||vide,'Élément introuvable');si(l.every(e=>e.onclick||e.onsubmit||e.oninput||e.onchange),'Bouton sans action')};
+const tous=(...f)=>()=>f.forEach(x=>x());
+const base=()=>{const t=window.majBlocs?.[0]?.textContent||'';si(!/refus|impossible|indisponible/i.test(t),t);si(window.comptes||performance.now()<15000,'Base en ligne non chargée')};
+let bloque=0,dernier,quand=0,heure='…';
+const F=[
+['connexion','Connexion','#user,#mdp,#fl .go',tous(actions('#fl'),()=>{si(window.crypto?.subtle,'Chiffrement indisponible');bloque=$('#fl .go').disabled?bloque||Date.now():0;si(!bloque||Date.now()-bloque<15000,'Connexion bloquée')})],
+['admin','Accès admin','#admin',()=>{const a=$('#admin');if(a&&!a.hidden)actions('#admin')()}],
+['voir','Affichage du mot de passe','#voir',actions('#voir')],
+['langue','Choix de la langue','.langue',actions('.langue')],
+['liens','Liens Discord','#ticket,#discord',()=>si($$('#ticket,#discord').every(a=>a.getAttribute('href')),'Lien vide')],
+['retour','Retour','#retour,#pa-quitter',actions('#retour,#pa-quitter')],
+['liste','Liste des serveurs','#liste',tous(actions('#liste button'),()=>si($('#barre').onpointerdown,'Barre de défilement inactive'))],
+['serveur','Choix du serveur','#jouer',actions('#jouer')],
+['menu','Menus','[data-go]',actions('[data-go]')],
+['ajout','Ajout de véhicule','#d-ajout,#f',tous(actions('#d-ajout,#f'),essai,stock('hangar2099'))],
+['photo','Photo de véhicule','#f [name=photo]',()=>si(window.FileReader&&document.createElement('canvas').getContext('2d'),'Lecture de photo impossible')],
+['lecture','Lecture automatique de la photo','#f [name=photo]',()=>si(window.analyserPhoto,'Module non chargé')],
+['recherche','Recherche et tri','#q,#fc,#tri',actions('#q,#fc,#tri')],
+['fiches','Fiches des véhicules','#donnees article,#catalogue article',tous(actions('#donnees .t-btn,#catalogue .t-btn',true),()=>{if(autos[0])window.carte(autos[0])})],
+['tuning','Boutique de tuning','#tun',tous(()=>{if(autos[0])equipe(autos[0]);table('p1')},stock('onestats_tuning'),stock('onestats_pieces'))],
+['stats','Chiffres de l’accueil','.stats',()=>si(!/NaN|undefined/.test($('.stats').textContent),'Calcul incorrect')],
+['catalogue','Catalogue','#catalogue',()=>si($('#resume').textContent,'Catalogue non affiché')],
+['textes','Modification des textes','#mode,#ft,#nouveau,#notes',tous(actions('#mode,#ft,#nouveau,#supTexte'),essai,stock('onestats_textes'))],
+['fermer','Boutons Annuler','#annuler,#fermer,#t-fin',actions('#annuler,#fermer,#t-fin')],
+['sortie','Déconnexion','#sortir',actions('#sortir')],
+['panel','Onglets du panel','#pa nav button',actions('#pa nav button')],
+['pa-mdp','Mot de passe de la semaine','#pa nav [data-o=mdp]',base],
+['pa-cle','Clés d’accès','#pa nav [data-o=cle]',tous(essai,stock('onestats_comptes'))],
+['pa-maj','Mises à jour','#pa nav [data-o=maj]',stock('onestats_majs')],
+['synchro','Synchronisation en ligne','#pa nav [data-o=maj]',base],
+['pa-srv','Rubrique Serveurs','#pa nav [data-o=srv]',tous(()=>si(ETATS.serveurs.length,'Serveurs introuvables'),stock('onestats_statuts'))],
+['pa-sys','Rubrique Système','#pa nav [data-o=sys]',()=>si(window.nexus,'Module non chargé')],
+['pa-sec','Rubrique Sécurité','#pa nav [data-o=sec]',()=>si(window.scanSecu,'Analyse non chargée')],
+['github','Mise à jour de l’application','#maj-github summary,#maj-github input,#maj-github button',()=>si(navigator.onLine,'Pas d’Internet')]];
+const opt=k=>{try{return JSON.parse(localStorage.getItem('onestats_nexus_urg'))?.[k]!==false}catch(e){return true}};
+const RUB={'pa-maj':['synchro','github']},heures=new Map();
+const genre=m=>/Élément introuvable|Bouton sans action|Barre de défilement/.test(m)?'d_bouton':/abîmées/.test(m)?'d_donnees':/Fichier|Module non chargé|Analyse non chargée/.test(m)?'d_fichier':/Base en ligne|fetch|network|internet|offline|synchronisation|refus|permission/i.test(m)?'d_reseau':/impossible de|(sauvegarde|enregistrement|lecture) (impossible|indisponible)|^échec/i.test(m)?'d_message':'d_code';
+const retenu=(i,m)=>m&&opt('f_'+i)&&opt(genre(m));
+const actuelles=()=>new Map([...tests,...incidents].filter(([i,m])=>retenu(i,m)));
+const panne=id=>actif()&&opt('maint')?[id,...RUB[id]||[]].map(i=>[incidents.get(i),tests.get(i)].find(m=>retenu(i,m))).find(Boolean):undefined;
+const ecran=o=>o!=='sys'&&opt('cacher')&&!!panne('pa-'+o);
+const suite=()=>opt('auto')?'Réactivation automatique dès que l’erreur disparaît.':'Rechargez la page pour réessayer.';
+const nom=id=>F.find(f=>f[0]===id)?.[1]||(id.startsWith('pa-')?'Rubrique '+($('#pa nav [data-o='+id.slice(3)+']')?.textContent||id.slice(3)):'Application');
+const raison=m=>/Élément introuvable/.test(m)?'Un élément de cette rubrique a disparu':/Bouton sans action/.test(m)?'Un bouton ne répond plus':/abîmées/.test(m)?'Les données enregistrées sont abîmées':/Base en ligne/.test(m)?'La base en ligne ne répond pas':/fetch|network|internet|offline|réseau|unavailable/i.test(m)?'Pas de connexion Internet':/permission|denied|refus/i.test(m)?'La base en ligne refuse l’accès':/quota|storage|sauvegarde|enregistrement/i.test(m)?'La sauvegarde sur cet appareil ne fonctionne pas':/non chargé/i.test(m)?'Un fichier n’a pas été chargé':/Chiffrement|bloquée|illisible|impossible|indisponible|Lien vide|Calcul|inactive|introuvables|non affiché/.test(m)?m:'Une erreur s’est produite pendant son fonctionnement';
+const marquer=(e,m)=>opt('mention')&&(/INPUT|SELECT|TEXTAREA|IMG/.test(e.tagName)?e.parentElement:e).setAttribute('data-hs',opt('message')?' : '+raison(m):'');
+const peindre=()=>{if(!opt('maint')||!opt('mention')||!opt('d_fichier'))$$('[data-hsi]').forEach(e=>e.removeAttribute('data-hsi'));$$('[data-hs]').forEach(e=>e.removeAttribute('data-hs'));for(const[id,,s]of F)if(panne(id))$$(s).forEach(e=>marquer(e,panne(id)));$$('#pa nav button').forEach(b=>{const m=panne('pa-'+b.dataset.o);if(m)marquer(b,m)});
+ const c=$('#pa-corps [data-carte]'),o=$('#pa nav [aria-current]')?.dataset.o;
+ if(c){if(!ecran(c.dataset.carte))$('#pa nav [data-o='+c.dataset.carte+']')?.click()}else if(o&&!$('#pa').hidden&&ecran(o))$('#pa-corps').replaceChildren(carte(o))};
+const verifier=()=>{heure=new Date().toLocaleTimeString('fr-FR');if(opt('auto'))for(const id of[...incidents.keys()])if(Date.now()-heures.get(id)>20000)incidents.delete(id);for(const[id,,,f]of F)try{f();if(opt('auto'))tests.delete(id)}catch(e){tests.set(id,e.message)}peindre()};
+const signaler=(id,m)=>{if(!actif()||/ResizeObserver|abort|^Script error|NotAllowed|fonts\.g/i.test(m)||(!navigator.onLine&&/fetch|network|offline|unavailable/i.test(m)))return;incidents.set(id,m);heures.set(id,Date.now());peindre()};
+const lieux=x=>{const n=x.closest?.('#pa nav button');if(n)return['pa-'+n.dataset.o];const l=F.filter(f=>x.closest?.(f[2])).map(f=>f[0]);if(x.closest?.('#pa-corps')&&!x.closest('#maj-github'))l.push('pa-'+$('#pa nav [aria-current]')?.dataset.o);return l};
+const lieu=x=>lieux(x)[0];
+let boite;const dire=(id,x)=>{boite?.remove();const b=boite=el('div');b.setAttribute('data-ur','');b.setAttribute('role','alert');b.append(el('b',nom(id)+' : en maintenance'),el('div',(opt('message')?'Pourquoi : '+raison(panne(id))+'. ':'')+suite()));b.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:99;max-width:420px;margin:auto;padding:12px 14px;border-radius:10px;background:#15161a;color:#f2f2f3;font:13px/1.4 system-ui,sans-serif';b.firstChild.style.color='#ff5a52';(x.closest('dialog[open]')||document.body).append(b);setTimeout(()=>b.remove(),6000)};
+const agir=e=>{const x=e.type==='submit'&&e.submitter||e.target;if(!x.closest)return;const l=lieux(x),ko=opt('bloquer')&&!x.closest(SORTIES)&&l.find(i=>panne(i)&&!LIBRE.includes(i));
+ if(ko){e.preventDefault();e.stopImmediatePropagation();if(opt('toucher')&&(e.type==='click'||e.type==='submit'))dire(ko,x);return}
+ if(l[0]){dernier=l[0];quand=Date.now()}};
+for(const t of['click','submit','change','input','beforeinput','pointerdown'])addEventListener(t,agir,true);
+const recent=()=>Date.now()-quand<5000?dernier:'general';
+addEventListener('error',e=>{const t=e.target;if(e.message)signaler(recent(),e.message);else if(t?.tagName==='IMG'){if(t.getAttribute('src')&&opt('maint')&&opt('mention')&&opt('d_fichier'))t.parentElement.setAttribute('data-hsi',opt('message')?' : image illisible':'')}else if(t?.src)signaler(t.src.includes('tesseract')?'lecture':'general','Fichier non chargé : '+t.src)},true);
+addEventListener('unhandledrejection',e=>signaler(recent(),String(e.reason?.message||e.reason)));
+const alerte=window.alert.bind(window);window.alert=m=>{if(ECHEC.test(m))signaler(recent(),String(m));alerte(m)};
+new MutationObserver(l=>l.forEach(r=>{const e=(r.target.nodeType===1?r.target:r.target.parentElement)?.closest('[role=status],[role=alert],#aide,#resume,#t-msg');if(!e||e.closest('[data-ur]')||e.querySelector('.hs-ligne'))return;const m=e.textContent.trim();if(ECHEC.test(m))signaler(e.closest('#f')?'lecture':{resume:'ajout',aide:'textes','t-msg':'tuning'}[e.id]||(e.closest('#maj-github')?'github':lieu(e))||'general',m)})).observe(document.body,{subtree:true,childList:true,characterData:true});
+(window.erreurs||[]).forEach(m=>signaler('general',m));
+const relance=fin=>{const b=el('button','Relancer l’analyse','ur-relance');b.type='button';b.onclick=()=>{incidents.clear();tests.clear();verifier();fin()};return b};
+const carte=o=>{const w=el('div'),d=el('div','','chantier'),m=panne('pa-'+o),g=window.majBlocs?.[1];w.style.display='contents';d.setAttribute('role','status');d.setAttribute('data-ur','');if(m)d.dataset.carte=o;d.append(el('h2',nom('pa-'+o)),el('p','en maintenance','ur-txt'));if(opt('message'))d.append(el('p','Pourquoi : '+raison(m)));d.append(el('p',suite()),relance(()=>{}));w.append(d);if(o==='maj'&&g&&!panne('github'))w.append(g);return w};
+const liste=()=>{const d=el('div','','ur-travail');d.setAttribute('data-ur','');
+const dessin=()=>{if(!actif())return d.replaceChildren(el('p','Module arrêté : aucune surveillance.'));
+ const l=actuelles(),g=el('ul','','ur-grille');g.append(...F.filter(f=>!l.has(f[0])&&opt('f_'+f[0])).map(f=>el('li',f[1])));
+ d.replaceChildren(el('p',l.size?l.size+(l.size>1?' pannes détectées':' panne détectée'):'Aucune panne détectée',l.size?'ur-res ko':'ur-res'),el('small',F.filter(f=>opt('f_'+f[0])).length+' fonctions surveillées, dernière analyse à '+heure),...[...l].map(([id,m])=>el('p',nom(id)+(opt('maint')?' — en maintenance : ':' — détecté : ')+raison(m),'hs-ligne')),g,relance(dessin))};
+dessin();const t=setInterval(()=>d.isConnected?dessin():clearInterval(t),4000);return d};
+const bilan=add=>{if(actif())for(const[id,m]of actuelles())add(2,'bug','En maintenance : '+nom(id),m,'Rechargez la page, puis envoyez ce message au développeur.')};
+setTimeout(verifier,1500);setInterval(verifier,4000);addEventListener('offline',verifier);addEventListener('online',verifier);
+return{fonctions:F.map(f=>['f_'+f[0],f[1]]),ecran,panne,signaler,verifier,carte,liste,bilan}})();
+</script>
+<style>[data-hs]::after,[data-hsi]::after{content:"en maintenance" attr(data-hs)!important;white-space:normal!important;display:block!important;position:static!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;opacity:1!important;transform:none!important;animation:none!important;background:none!important;border:0!important;box-shadow:none!important;color:#ff5a52!important;font:500 10px/1.4 system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;text-align:center}
+[data-hsi]::after{content:"en maintenance" attr(data-hsi)!important}
+#pa nav [data-hs]::after{content:"en maintenance"!important;font-size:8px!important}.ur-reg,.ur-travail{display:grid;gap:8px}.ur-reg[hidden]{display:none}.ur-reglage .nx-t{cursor:pointer}.ur-reglage .ur-fl{margin-left:8px;font-size:1.4rem}.ur-travail p{margin:0}.ur-res{font-size:1.1rem;font-weight:700;color:#39d98a}.ur-res.ko{color:#ff5a52}.nx .ur-grille{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;max-height:none}.ur-grille li::before{content:"● ";color:#39d98a}
+.hs-ligne,.ur-txt{color:#ff5a52;font-size:.75rem;overflow-wrap:anywhere}</style>
 </body>
 </html>
